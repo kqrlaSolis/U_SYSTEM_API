@@ -62,19 +62,11 @@ export function EnrollmentWizardPage() {
       title={Translation.t('Wizard.Title')}
       description={Translation.t('Wizard.Subtitle')}
       maxWidth="7xl"
-      error={ViewModel.ErrorMessage ?? undefined}
-      errorTitle={Translation.t('Common.Error')}
     >
       <ITStack spacing={4}>
         <ITText as="p" muted>
           {Translation.t('Wizard.Step', { Number: ViewModel.Step })}
         </ITText>
-
-        {ViewModel.SuccessMessage !== null && (
-          <ITAlert variant="success" title={Translation.t('Common.Saved')}>
-            {ViewModel.SuccessMessage}
-          </ITAlert>
-        )}
 
         <ITCard title={Translation.t('Wizard.StepStudent')}>
           <div className="USystemToolbar">

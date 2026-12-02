@@ -38,6 +38,11 @@ View  ──usa──►  ViewModel (hook)  ──usa──►  Model (Service +
     `loading` / `error` / `empty` salen de la plantilla. No se crea un `PageHeader` propio, ni un `<h1>`
     de página, ni se envuelve la pantalla en un `div` con padding propio. Única excepción: el **login**,
     que vive fuera del chasis por ser público.
+14. **Avisos con toast:** todo mensaje de éxito o error de una acción se muestra con
+    `Toast.Success(...)` / `Toast.FromError(Error)` (`shared/notifications/Toast.ts`), que dibuja el
+    `ITToast` de AXZY UI arriba al centro durante 3000 ms. Nada de `ITAlert` para el resultado de una
+    acción. El `error` de `ITPage` queda solo para cuando la **carga** falla y no hay nada que mostrar
+    (esa falla también se avisa con toast).
 
 ## Chasis: `ITLayout` + `ITPage`
 

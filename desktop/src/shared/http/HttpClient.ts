@@ -25,6 +25,9 @@ export const ApiBaseUrl = (import.meta.env.VITE_API_BASE_URL as string | undefin
 
 const DefaultTimeoutMs = 20000;
 
+// Tope de detalles que se anexan al mensaje para que el aviso siga siendo legible
+const MaxDetailMessages = 3;
+
 export const RefreshTokenPath = '/api/v1/auth/refresh';
 
 const ErrorKeysByStatus: Record<number, string> = {
@@ -52,14 +55,31 @@ function Translate(Key: string, Fallback: string): string {
   return typeof Value === 'string' && Value.length > 0 && Value !== Key ? Value : Fallback;
 }
 
+// La API serializa con WhenWritingNull: en un error `Data` y `TraceId` pueden no venir,
+// así que el sobre se reconoce solo por `Success`.
 function IsApiResponse(Value: unknown): Value is ApiResponse<unknown> {
   return (
     typeof Value === 'object' &&
     Value !== null &&
     'Success' in Value &&
-    'Message' in Value &&
-    'Data' in Value
+    typeof (Value as { Success: unknown }).Success === 'boolean'
   );
+}
+
+// Mensaje más útil del sobre: el general de la API y, si es genérico, el primer error concreto.
+function ResolveApiMessage(Envelope: ApiResponse<unknown> | null, Errors: ApiError[]): string {
+  const GeneralMessage = typeof Envelope?.Message === 'string' ? Envelope.Message.trim() : '';
+  const DetailMessages = Errors
+    .map((ErrorItem) => (typeof ErrorItem?.Message === 'string' ? ErrorItem.Message.trim() : ''))
+    .filter((DetailMessage) => DetailMessage.length > 0 && DetailMessage !== GeneralMessage);
+
+  if (DetailMessages.length === 0) {
+    return GeneralMessage;
+  }
+
+  // Errores de validación: el general suele ser genérico y el detalle dice qué corregir
+  const UniqueDetails = [...new Set(DetailMessages)].slice(0, MaxDetailMessages).join(' ');
+  return GeneralMessage.length > 0 ? `${GeneralMessage} ${UniqueDetails}` : UniqueDetails;
 }
 
 function IsArrayOfApiErrors(Value: unknown): Value is ApiError[] {
@@ -130,7 +150,7 @@ async function ReadPayload(Response: Response): Promise<unknown> {
 function BuildExceptionFromResponse(Status: number, Payload: unknown): ApiErrorException {
   const Envelope = IsApiResponse(Payload) ? Payload : null;
   const Errors = IsArrayOfApiErrors(Envelope?.Errors) ? Envelope.Errors : [];
-  const ApiMessage = typeof Envelope?.Message === 'string' ? Envelope.Message.trim() : '';
+  const ApiMessage = ResolveApiMessage(Envelope, Errors);
   const FallbackKey = ErrorKeysByStatus[Status] ?? 'Errors.Unknown';
   const Message =
     ApiMessage.length > 0

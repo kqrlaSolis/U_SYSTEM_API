@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { GetErrorMessage } from '../../../shared/http/GetErrorMessage';
 import I18next from '../../../shared/i18n/Config';
+import { Toast } from '../../../shared/notifications/Toast';
 import type { Career } from '../../Careers/model/Career';
 import { CareersService } from '../../Careers/model/CareersService';
 import type { Subject } from '../../Subjects/model/Subject';
@@ -49,7 +49,6 @@ export function useStudyPlanFormViewModel(PlanId?: number) {
   const [IsSubmitting, SetIsSubmitting] = useState(false);
   const [ErrorMessage, SetErrorMessage] = useState<string | null>(null);
   const [Errors, SetErrors] = useState<Record<string, string>>({});
-  const [SavedMessage, SetSavedMessage] = useState<string | null>(null);
 
   const Load = useCallback(async () => {
     SetIsLoading(true);
@@ -89,7 +88,7 @@ export function useStudyPlanFormViewModel(PlanId?: number) {
         );
       }
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      SetErrorMessage(Toast.FromError(CaughtError));
     } finally {
       SetIsLoading(false);
     }
@@ -120,7 +119,7 @@ export function useStudyPlanFormViewModel(PlanId?: number) {
     }
 
     if (PlanSubjects.some((Item) => Item.SubjectId === SubjectId)) {
-      SetErrorMessage(I18next.t('StudyPlans.Errors.DuplicatedSubject'));
+      Toast.Error(I18next.t('StudyPlans.Errors.DuplicatedSubject'));
       return;
     }
 
@@ -145,7 +144,7 @@ export function useStudyPlanFormViewModel(PlanId?: number) {
     const PrerequisiteSubjectId = Number(NewToId);
 
     if (SubjectId === PrerequisiteSubjectId || SubjectId <= 0 || PrerequisiteSubjectId <= 0) {
-      SetErrorMessage(I18next.t('StudyPlans.Errors.InvalidPrerequisite'));
+      Toast.Error(I18next.t('StudyPlans.Errors.InvalidPrerequisite'));
       return;
     }
 
@@ -194,8 +193,6 @@ export function useStudyPlanFormViewModel(PlanId?: number) {
     }
 
     SetIsSubmitting(true);
-    SetErrorMessage(null);
-    SetSavedMessage(null);
 
     const Request = {
       CareerId: Number(Form.CareerId),
@@ -209,14 +206,15 @@ export function useStudyPlanFormViewModel(PlanId?: number) {
     try {
       if (!IsEditing || PlanId === undefined) {
         const Created = await StudyPlansService.Create(Request);
+        Toast.Success(I18next.t('StudyPlans.Saved'));
         Navigator(`/study-plans/${Created.Id}`, { replace: true });
       } else {
         const Updated = await StudyPlansService.Update(PlanId, Request);
         SetPlan(Updated);
-        SetSavedMessage(I18next.t('StudyPlans.Saved'));
+        Toast.Success(I18next.t('StudyPlans.Saved'));
       }
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      Toast.FromError(CaughtError);
     } finally {
       SetIsSubmitting(false);
     }
@@ -228,15 +226,13 @@ export function useStudyPlanFormViewModel(PlanId?: number) {
     }
 
     SetIsSubmitting(true);
-    SetErrorMessage(null);
-    SetSavedMessage(null);
 
     try {
       const Updated = await StudyPlansService.ReplaceSubjects(PlanId, PlanSubjects);
       SetPlan(Updated);
-      SetSavedMessage(I18next.t('StudyPlans.Saved'));
+      Toast.Success(I18next.t('StudyPlans.Saved'));
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      Toast.FromError(CaughtError);
     } finally {
       SetIsSubmitting(false);
     }
@@ -248,15 +244,13 @@ export function useStudyPlanFormViewModel(PlanId?: number) {
     }
 
     SetIsSubmitting(true);
-    SetErrorMessage(null);
-    SetSavedMessage(null);
 
     try {
       const Updated = await StudyPlansService.ReplacePrerequisites(PlanId, Prerequisites);
       SetPlan(Updated);
-      SetSavedMessage(I18next.t('StudyPlans.Saved'));
+      Toast.Success(I18next.t('StudyPlans.Saved'));
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      Toast.FromError(CaughtError);
     } finally {
       SetIsSubmitting(false);
     }
@@ -268,14 +262,13 @@ export function useStudyPlanFormViewModel(PlanId?: number) {
     }
 
     SetIsSubmitting(true);
-    SetErrorMessage(null);
 
     try {
       const Updated = await StudyPlansService.SetCurrent(PlanId);
       SetPlan(Updated);
-      SetSavedMessage(I18next.t('StudyPlans.Saved'));
+      Toast.Success(I18next.t('StudyPlans.Saved'));
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      Toast.FromError(CaughtError);
     } finally {
       SetIsSubmitting(false);
     }
@@ -309,7 +302,6 @@ export function useStudyPlanFormViewModel(PlanId?: number) {
     IsLoading,
     IsSubmitting,
     ErrorMessage,
-    SavedMessage,
     SetField,
     SetNewSubjectId,
     SetNewTermNumber,

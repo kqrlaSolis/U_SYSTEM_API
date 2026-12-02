@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { GetErrorMessage } from '../../../shared/http/GetErrorMessage';
+import I18next from '../../../shared/i18n/Config';
+import { Toast } from '../../../shared/notifications/Toast';
 import type { AcademicProgress, Transcript } from '../model/Tracking';
 import { TrackingService } from '../model/TrackingService';
 
@@ -9,18 +10,16 @@ export function useTrackingViewModel() {
   const [Transcript, SetTranscript] = useState<Transcript | null>(null);
   const [Progress, SetProgress] = useState<AcademicProgress | null>(null);
   const [IsLoading, SetIsLoading] = useState(false);
-  const [ErrorMessage, SetErrorMessage] = useState<string | null>(null);
 
   const Load = useCallback(async () => {
     const ParsedId = Number(StudentId);
 
     if (!Number.isFinite(ParsedId) || ParsedId <= 0) {
-      SetErrorMessage('Validation.Required');
+      Toast.Error(I18next.t('Tracking.InvalidStudent'));
       return;
     }
 
     SetIsLoading(true);
-    SetErrorMessage(null);
 
     try {
       const [TranscriptResult, ProgressResult] = await Promise.all([
@@ -30,7 +29,7 @@ export function useTrackingViewModel() {
       SetTranscript(TranscriptResult);
       SetProgress(ProgressResult);
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      Toast.FromError(CaughtError);
     } finally {
       SetIsLoading(false);
     }
@@ -41,7 +40,6 @@ export function useTrackingViewModel() {
     Transcript,
     Progress,
     IsLoading,
-    ErrorMessage,
     SetStudentId,
     Load,
   };

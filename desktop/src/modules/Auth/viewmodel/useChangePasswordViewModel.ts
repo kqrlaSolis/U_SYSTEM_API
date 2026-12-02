@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react';
-import { GetErrorMessage } from '../../../shared/http/GetErrorMessage';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import I18next from '../../../shared/i18n/Config';
+import { Toast } from '../../../shared/notifications/Toast';
 import { PasswordService } from '../model/PasswordService';
 
 export interface ChangePasswordValidationErrors {
@@ -21,7 +21,6 @@ export function useChangePasswordViewModel() {
   const [NewPassword, SetNewPassword] = useState('');
   const [ConfirmPassword, SetConfirmPassword] = useState('');
   const [ValidationErrors, SetValidationErrors] = useState<ChangePasswordValidationErrors>({});
-  const [ErrorMessage, SetErrorMessage] = useState<string | null>(null);
   const [IsSubmitting, SetIsSubmitting] = useState(false);
 
   const Validate = useCallback((): ChangePasswordValidationErrors => {
@@ -56,15 +55,15 @@ export function useChangePasswordViewModel() {
     }
 
     SetIsSubmitting(true);
-    SetErrorMessage(null);
 
     try {
       await PasswordService.ChangePasswordAsync({ CurrentPassword, NewPassword });
       Auth.MarkPasswordChanged();
+      Toast.Success(I18next.t('ChangePassword.Done'));
       Navigator('/', { replace: true });
     } catch (CaughtError) {
       // El mensaje ya viene localizado desde la API
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      Toast.FromError(CaughtError);
     } finally {
       SetIsSubmitting(false);
     }
@@ -75,7 +74,6 @@ export function useChangePasswordViewModel() {
     NewPassword,
     ConfirmPassword,
     ValidationErrors,
-    ErrorMessage,
     IsSubmitting,
     SetCurrentPassword,
     SetNewPassword,

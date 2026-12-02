@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import LogoUrl from '../../../assets/brand/UsystemBannerAlt.svg';
 import { useAuth } from '../../../shared/auth/AuthContext';
+import { ResolvePostLoginPath } from '../../../shared/auth/AuthPaths';
 import { AppButton, FormField } from '../../../shared/components';
 import { ChangeLanguage, NormalizeLanguage } from '../../../shared/i18n/Config';
 import { useLoginViewModel } from '../viewmodel/useLoginViewModel';
@@ -15,7 +16,7 @@ export function LoginPage() {
   const Location = useLocation();
   const Language = NormalizeLanguage(Translation.i18n.language);
 
-  const From = (Location.state as { From?: string } | null)?.From ?? '/';
+  const From = ResolvePostLoginPath(Location.state, Auth.CurrentUser?.Id ?? null);
 
   if (Auth.IsAuthenticated) {
     return <Navigate to={From} replace />;
@@ -37,12 +38,6 @@ export function LoginPage() {
 
         <h1 className="USystemLoginTitle">{Translation.t('Login.Title')}</h1>
         <p className="USystemLoginSubtitle">{Translation.t('Login.Subtitle')}</p>
-
-        {ViewModel.ErrorMessage !== null && (
-          <ITAlert variant="error" title={Translation.t('Common.Error')}>
-            {ViewModel.ErrorMessage}
-          </ITAlert>
-        )}
 
         {Auth.MustChangePassword && (
           <ITAlert variant="warning">{Translation.t('Login.MustChangePassword')}</ITAlert>

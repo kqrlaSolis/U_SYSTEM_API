@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react';
 import { usePermissions } from '../../../shared/auth/usePermissions';
-import { GetErrorMessage } from '../../../shared/http/GetErrorMessage';
 import { DefaultPageSize, usePagedQuery } from '../../../shared/http/usePagedQuery';
+import I18next from '../../../shared/i18n/Config';
+import { Toast } from '../../../shared/notifications/Toast';
 import type { Charge } from '../model/PaymentConcept';
 import { PaymentsService } from '../model/PaymentsService';
 
@@ -21,14 +22,7 @@ export function useChargeListViewModel() {
   const [Surcharge, SetSurcharge] = useState('0');
   const [DueDate, SetDueDate] = useState('');
   const [IsSubmitting, SetIsSubmitting] = useState(false);
-  const [ErrorMessage, SetErrorMessage] = useState<string | null>(null);
-
-  // Reintentar limpia también el error de la última acción
-  const ReloadPage = Paged.Reload;
-  const Load = useCallback(() => {
-    SetErrorMessage(null);
-    ReloadPage();
-  }, [ReloadPage]);
+  const Load = Paged.Reload;
 
   const Create = useCallback(async () => {
     const ParsedConceptId = Number(ConceptId);
@@ -38,7 +32,6 @@ export function useChargeListViewModel() {
     }
 
     SetIsSubmitting(true);
-    SetErrorMessage(null);
 
     try {
       await PaymentsService.CreateCharge({
@@ -50,9 +43,10 @@ export function useChargeListViewModel() {
         Surcharge: Number(Surcharge === '' ? '0' : Surcharge),
         DueDate,
       });
+      Toast.Success(I18next.t('Payments.ChargeCreated'));
       Load();
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      Toast.FromError(CaughtError);
     } finally {
       SetIsSubmitting(false);
     }
@@ -61,13 +55,13 @@ export function useChargeListViewModel() {
   const Cancel = useCallback(
     async (Id: number) => {
       SetIsSubmitting(true);
-      SetErrorMessage(null);
 
       try {
         await PaymentsService.CancelCharge(Id);
+        Toast.Success(I18next.t('Payments.ChargeCancelled'));
         Load();
       } catch (CaughtError) {
-        SetErrorMessage(GetErrorMessage(CaughtError));
+        Toast.FromError(CaughtError);
       } finally {
         SetIsSubmitting(false);
       }
@@ -92,7 +86,7 @@ export function useChargeListViewModel() {
     Surcharge,
     DueDate,
     IsLoading: Paged.IsLoading || IsSubmitting,
-    ErrorMessage: ErrorMessage ?? Paged.ErrorMessage,
+    ErrorMessage: Paged.ErrorMessage,
     SetStudentId,
     SetAcademicTermId,
     SetConceptId,

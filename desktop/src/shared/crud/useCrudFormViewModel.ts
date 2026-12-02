@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { GetErrorMessage } from '../http/GetErrorMessage';
 import I18next from '../i18n/Config';
+import { Toast } from '../notifications/Toast';
 import type { CrudConfig, CrudRow } from './CrudTypes';
 
 // ViewModel genérico de alta/edición: valores, validación de obligatorios y envío.
@@ -32,7 +32,7 @@ export function useCrudFormViewModel<TRow extends CrudRow, TRequest>(
       const Row = await Config.Load(Id);
       SetValues(Config.ToForm(Row));
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      SetErrorMessage(Toast.FromError(CaughtError));
     } finally {
       SetIsLoading(false);
     }
@@ -62,7 +62,6 @@ export function useCrudFormViewModel<TRow extends CrudRow, TRequest>(
     }
 
     SetIsSubmitting(true);
-    SetErrorMessage(null);
 
     try {
       const Request = Config.FromForm(Values);
@@ -73,9 +72,10 @@ export function useCrudFormViewModel<TRow extends CrudRow, TRequest>(
         await Config.Update(Id, Request);
       }
 
+      Toast.Success(I18next.t('Common.SavedSuccess'));
       Navigator(Config.Route, { replace: true });
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      Toast.FromError(CaughtError);
     } finally {
       SetIsSubmitting(false);
     }

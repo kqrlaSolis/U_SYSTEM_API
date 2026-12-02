@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react';
 import { usePermissions } from '../../../shared/auth/usePermissions';
-import { GetErrorMessage } from '../../../shared/http/GetErrorMessage';
 import { DefaultPageSize, usePagedQuery } from '../../../shared/http/usePagedQuery';
+import I18next from '../../../shared/i18n/Config';
+import { Toast } from '../../../shared/notifications/Toast';
 import type { Procedure } from '../model/ProcedureType';
 import { ProceduresService } from '../model/ProceduresService';
 
@@ -16,14 +17,7 @@ export function useProcedureListViewModel() {
   const [ProcedureTypeId, SetProcedureTypeId] = useState('1');
   const [StudentId, SetStudentId] = useState('1');
   const [IsSubmitting, SetIsSubmitting] = useState(false);
-  const [ErrorMessage, SetErrorMessage] = useState<string | null>(null);
-
-  // Reintentar limpia también el error de la última acción
-  const ReloadPage = Paged.Reload;
-  const Load = useCallback(() => {
-    SetErrorMessage(null);
-    ReloadPage();
-  }, [ReloadPage]);
+  const Load = Paged.Reload;
 
   const Create = useCallback(async () => {
     const TypeId = Number(ProcedureTypeId);
@@ -34,13 +28,13 @@ export function useProcedureListViewModel() {
     }
 
     SetIsSubmitting(true);
-    SetErrorMessage(null);
 
     try {
       await ProceduresService.CreateProcedure(TypeId, ParsedStudentId);
+      Toast.Success(I18next.t('Procedures.Requested'));
       Load();
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      Toast.FromError(CaughtError);
     } finally {
       SetIsSubmitting(false);
     }
@@ -49,13 +43,13 @@ export function useProcedureListViewModel() {
   const Issue = useCallback(
     async (Id: number) => {
       SetIsSubmitting(true);
-      SetErrorMessage(null);
 
       try {
         await ProceduresService.Issue(Id, null);
+        Toast.Success(I18next.t('Procedures.IssuedDone'));
         Load();
       } catch (CaughtError) {
-        SetErrorMessage(GetErrorMessage(CaughtError));
+        Toast.FromError(CaughtError);
       } finally {
         SetIsSubmitting(false);
       }
@@ -75,7 +69,7 @@ export function useProcedureListViewModel() {
     ProcedureTypeId,
     StudentId,
     IsLoading: Paged.IsLoading || IsSubmitting,
-    ErrorMessage: ErrorMessage ?? Paged.ErrorMessage,
+    ErrorMessage: Paged.ErrorMessage,
     SetProcedureTypeId,
     SetStudentId,
     Load,

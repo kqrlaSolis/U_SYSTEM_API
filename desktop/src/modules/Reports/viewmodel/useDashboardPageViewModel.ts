@@ -127,8 +127,8 @@ export function useDashboardPageViewModel(Today: Date = new Date()) {
   return {
     IsLoading: Source.IsLoading && Data === null,
     IsRefreshing: Source.IsLoading && Data !== null,
+    // Sin datos la página muestra su estado de error; con datos basta el aviso (toast)
     ErrorMessage: Data === null ? Source.ErrorMessage : null,
-    RefreshError: Data !== null ? Source.ErrorMessage : null,
     Reload: Source.Reload,
     LastUpdated:
       Source.LastUpdatedAt === null

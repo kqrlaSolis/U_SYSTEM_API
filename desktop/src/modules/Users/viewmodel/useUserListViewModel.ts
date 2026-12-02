@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react';
 import { useAuth } from '../../../shared/auth/AuthContext';
-import { GetErrorMessage } from '../../../shared/http/GetErrorMessage';
 import { DefaultPageSize, usePagedQuery } from '../../../shared/http/usePagedQuery';
+import I18next from '../../../shared/i18n/Config';
+import { Toast } from '../../../shared/notifications/Toast';
 import { usePermissions } from '../../../shared/auth/usePermissions';
 import type { User } from '../model/User';
 import { UsersService } from '../model/UsersService';
@@ -22,16 +23,10 @@ export function useUserListViewModel() {
   // Usuario que espera confirmación en el diálogo de eliminar
   const [PendingDelete, SetPendingDelete] = useState<User | null>(null);
   const [IsDeleting, SetIsDeleting] = useState(false);
-  const [ActionError, SetActionError] = useState<string | null>(null);
 
   const ReloadPage = Paged.Reload;
-  const Reload = useCallback(() => {
-    SetActionError(null);
-    ReloadPage();
-  }, [ReloadPage]);
 
   const RequestDelete = useCallback((Target: User) => {
-    SetActionError(null);
     SetPendingDelete(Target);
   }, []);
 
@@ -45,16 +40,16 @@ export function useUserListViewModel() {
     }
 
     SetIsDeleting(true);
-    SetActionError(null);
 
     try {
       await UsersService.Delete(PendingDelete.Id);
       SetPendingDelete(null);
+      Toast.Success(I18next.t('Common.DeletedSuccess'));
       ReloadPage();
     } catch (CaughtError) {
-      // La API protege al último Administrator y al usuario actual: el motivo se muestra en la página
+      // La API protege al último Administrator y al usuario actual: el motivo se muestra en el aviso
       SetPendingDelete(null);
-      SetActionError(GetErrorMessage(CaughtError));
+      Toast.FromError(CaughtError);
     } finally {
       SetIsDeleting(false);
     }
@@ -74,7 +69,6 @@ export function useUserListViewModel() {
     Search: Paged.Search,
     IsLoading: Paged.IsLoading,
     ErrorMessage: Paged.ErrorMessage,
-    ActionError,
     PendingDelete,
     IsDeleting,
     CanCreate: Permissions.Can(CreatePermission),
@@ -84,7 +78,7 @@ export function useUserListViewModel() {
     SetPage: Paged.SetPage,
     SetPageSize: Paged.SetPageSize,
     SetSearch: Paged.SetSearch,
-    Reload,
+    Reload: ReloadPage,
     RequestDelete,
     CancelDelete,
     ConfirmDelete,

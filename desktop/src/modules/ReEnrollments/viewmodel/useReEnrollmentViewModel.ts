@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react';
 import { usePermissions } from '../../../shared/auth/usePermissions';
-import { GetErrorMessage } from '../../../shared/http/GetErrorMessage';
 import { HttpClient } from '../../../shared/http/HttpClient';
+import I18next from '../../../shared/i18n/Config';
+import { Toast } from '../../../shared/notifications/Toast';
 import { TrackingService } from '../../Tracking/model/TrackingService';
 
 export interface EligibleSubject {
@@ -33,8 +34,6 @@ export function useReEnrollmentViewModel() {
   const [TermId, SetTermId] = useState('');
   const [GroupIds, SetGroupIds] = useState('');
   const [IsLoading, SetIsLoading] = useState(false);
-  const [ErrorMessage, SetErrorMessage] = useState<string | null>(null);
-  const [SavedMessage, SetSavedMessage] = useState<string | null>(null);
 
   const Propose = useCallback(async () => {
     const ParsedId = Number(StudentId);
@@ -43,14 +42,12 @@ export function useReEnrollmentViewModel() {
     }
 
     SetIsLoading(true);
-    SetErrorMessage(null);
-    SetSavedMessage(null);
 
     try {
       const Result = await HttpClient.Get<ReEnrollmentProposal>(ProposalPath(ParsedId));
       SetProposal(Result);
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      Toast.FromError(CaughtError);
     } finally {
       SetIsLoading(false);
     }
@@ -65,13 +62,11 @@ export function useReEnrollmentViewModel() {
       .filter((Item) => Number.isFinite(Item) && Item > 0);
 
     if (Proposal === null || !Number.isFinite(ParsedTerm) || ParsedTerm <= 0 || GroupList.length === 0) {
-      SetErrorMessage('Validation.Required');
+      Toast.Error(I18next.t('ReEnrollments.MissingData'));
       return;
     }
 
     SetIsLoading(true);
-    SetErrorMessage(null);
-    SetSavedMessage(null);
 
     try {
       await HttpClient.Post<unknown>(ProposalPath(ParsedId), {
@@ -81,10 +76,10 @@ export function useReEnrollmentViewModel() {
         Notes: 'Reinscripción',
         ClassGroupIds: GroupList,
       });
-      SetSavedMessage('ReEnrollments.Created');
+      Toast.Success(I18next.t('ReEnrollments.Created'));
       await TrackingService.GetProgress(ParsedId);
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      Toast.FromError(CaughtError);
     } finally {
       SetIsLoading(false);
     }
@@ -97,8 +92,6 @@ export function useReEnrollmentViewModel() {
     TermId,
     GroupIds,
     IsLoading,
-    ErrorMessage,
-    SavedMessage,
     SetStudentId,
     SetTermId,
     SetGroupIds,

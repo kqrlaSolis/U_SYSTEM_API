@@ -1,5 +1,4 @@
 import {
-  ITAlert,
   ITBadget,
   ITCard,
   ITInput,
@@ -73,12 +72,6 @@ export function StudyPlanFormPage() {
       }
     >
       <form className="USystemStackForm" onSubmit={HandleSubmit} noValidate>
-        {ViewModel.SavedMessage !== null && (
-          <ITAlert variant="success" title={Translation.t('Common.Saved')}>
-            {ViewModel.SavedMessage}
-          </ITAlert>
-        )}
-
         <ITCard title={Translation.t('StudyPlans.Sections.Data')}>
           <ITStack spacing={4}>
             <ITSelect

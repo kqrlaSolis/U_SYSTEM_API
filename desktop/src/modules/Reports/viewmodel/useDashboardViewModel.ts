@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { GetErrorMessage } from '../../../shared/http/GetErrorMessage';
+import { Toast } from '../../../shared/notifications/Toast';
 import type { Dashboard } from '../model/Dashboard';
 import { ReportsService } from '../model/ReportsService';
 
@@ -23,7 +23,7 @@ export function useDashboardViewModel(Enabled = true) {
       SetDashboard(await ReportsService.GetDashboard());
       SetLastUpdatedAt(new Date());
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      SetErrorMessage(Toast.FromError(CaughtError));
     } finally {
       SetIsLoading(false);
     }

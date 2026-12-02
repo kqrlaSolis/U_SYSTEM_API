@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { usePermissions } from '../../../shared/auth/usePermissions';
-import { GetErrorMessage } from '../../../shared/http/GetErrorMessage';
+import I18next from '../../../shared/i18n/Config';
+import { Toast } from '../../../shared/notifications/Toast';
 import type { AcademicTerm } from '../model/AcademicTerm';
 import { AcademicTermsService } from '../model/AcademicTermsService';
 
@@ -31,7 +32,7 @@ export function useAcademicTermListViewModel() {
       SetTotalCount(Result.TotalCount);
       SetCurrent(CurrentTerm);
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      SetErrorMessage(Toast.FromError(CaughtError));
     } finally {
       SetIsLoading(false);
     }
@@ -44,7 +45,6 @@ export function useAcademicTermListViewModel() {
   const Run = useCallback(
     async (Row: AcademicTerm, Action: 'Open' | 'Close') => {
       SetBusyId(Row.Id);
-      SetErrorMessage(null);
 
       try {
         if (Action === 'Open') {
@@ -53,9 +53,10 @@ export function useAcademicTermListViewModel() {
           await AcademicTermsService.Close(Row.Id);
         }
 
+        Toast.Success(I18next.t(Action === 'Open' ? 'AcademicTerms.Opened' : 'AcademicTerms.Closed'));
         await Load();
       } catch (CaughtError) {
-        SetErrorMessage(GetErrorMessage(CaughtError));
+        Toast.FromError(CaughtError);
       } finally {
         SetBusyId(null);
       }

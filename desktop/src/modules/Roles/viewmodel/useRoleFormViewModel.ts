@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { GetErrorMessage } from '../../../shared/http/GetErrorMessage';
 import I18next from '../../../shared/i18n/Config';
+import { Toast } from '../../../shared/notifications/Toast';
 import type { PermissionModule } from '../model/Permission';
 import { RolesService } from '../model/RolesService';
 
@@ -38,7 +38,7 @@ export function useRoleFormViewModel(RoleId?: number) {
         SetSelectedCodes(Role.PermissionCodes);
       }
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      SetErrorMessage(Toast.FromError(CaughtError));
     } finally {
       SetIsLoading(false);
     }
@@ -69,7 +69,6 @@ export function useRoleFormViewModel(RoleId?: number) {
 
     SetNameError(null);
     SetIsSubmitting(true);
-    SetErrorMessage(null);
 
     const Request = {
       Name: Name.trim(),
@@ -85,9 +84,10 @@ export function useRoleFormViewModel(RoleId?: number) {
         await RolesService.Update(RoleId, Request);
       }
 
+      Toast.Success(I18next.t('Common.SavedSuccess'));
       Navigator('/roles', { replace: true });
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      Toast.FromError(CaughtError);
     } finally {
       SetIsSubmitting(false);
     }

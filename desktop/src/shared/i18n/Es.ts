@@ -1,6 +1,9 @@
 // Catálogo base (español). Es la fuente del tipo TranslationCatalog.
 export const Es = {
   Common: {
+    SavedSuccess: 'Cambios guardados correctamente',
+    DeletedSuccess: 'Registro eliminado correctamente',
+    ActionSuccess: 'Operación realizada correctamente',
     AppName: 'U SYSTEM',
     Save: 'Guardar',
     Cancel: 'Cancelar',
@@ -168,6 +171,9 @@ export const Es = {
       Actions: 'Acciones',
     },
     Form: {
+      Activated: 'Usuario activado',
+      Deactivated: 'Usuario desactivado',
+      PasswordReset: 'Contraseña temporal generada',
       TitleNew: 'Nuevo usuario',
       TitleEdit: 'Editar usuario',
       Subtitle: 'Cuenta del personal y sus roles',
@@ -192,6 +198,7 @@ export const Es = {
     ChangePassword: 'Cambiar contraseña',
   },
   ChangePassword: {
+    Done: 'Contraseña actualizada correctamente',
     Title: 'Cambiar contraseña',
     Subtitle: 'Actualiza tu contraseña para continuar',
     Current: 'Contraseña actual',
@@ -203,6 +210,7 @@ export const Es = {
     Reused: 'La contraseña nueva debe ser distinta de la actual',
   },
   Settings: {
+    Saved: 'Parámetro {{Key}} guardado',
     Title: 'Configuración',
     Subtitle: 'Parámetros del sistema que aplican sin reiniciar',
   },
@@ -246,6 +254,8 @@ export const Es = {
     },
   },
   AcademicTerms: {
+    Opened: 'Periodo abierto correctamente',
+    Closed: 'Periodo cerrado correctamente',
     Title: 'Periodos',
     Subtitle: 'Calendario de los periodos cuatrimestrales',
     New: 'Nuevo periodo',
@@ -294,6 +304,8 @@ export const Es = {
     },
   },
   Procedures: {
+    Requested: 'Trámite solicitado correctamente',
+    IssuedDone: 'Trámite emitido correctamente',
     Title: 'Solicitudes de trámite',
     Subtitle: 'Folio, estatus y emisión',
     RequestTitle: 'Nueva solicitud',
@@ -336,6 +348,7 @@ export const Es = {
     },
   },
   ReEnrollments: {
+    MissingData: 'Consulta la propuesta e indica el periodo y los grupos',
     Title: 'Reinscripción',
     Subtitle: 'Materias elegibles y alta de la reinscripción',
     StudentId: 'Id del alumno',
@@ -358,6 +371,7 @@ export const Es = {
     },
   },
   Grades: {
+    EmptyCapture: 'Captura al menos una línea válida',
     Title: 'Calificaciones',
     Subtitle: 'Captura masiva por grupo',
     ClassGroup: 'Id del grupo',
@@ -378,6 +392,7 @@ export const Es = {
     },
   },
   Tracking: {
+    InvalidStudent: 'Indica un Id de alumno válido',
     Title: 'Seguimiento',
     Subtitle: 'Kardex y avance académico por alumno',
     StudentId: 'Id del alumno',
@@ -454,6 +469,7 @@ export const Es = {
     InvalidIds: 'Captura ids válidos para continuar',
   },
   Enrollments: {
+    Cancelled: 'Inscripción cancelada correctamente',
     Title: 'Inscripciones',
     Subtitle: 'Inscripción de primer ingreso y asignación de grupos',
     New: 'Nueva inscripción',
@@ -656,6 +672,10 @@ export const Es = {
       OldValue: 'Antes',
       NewValue: 'Después',
     },
+  },
+  Payments: {
+    ChargeCreated: 'Cargo registrado correctamente',
+    ChargeCancelled: 'Cargo cancelado correctamente',
   },
   Validation: {
     Required: 'Este campo es obligatorio',

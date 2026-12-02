@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { GetErrorMessage } from '../../../shared/http/GetErrorMessage';
+import I18next from '../../../shared/i18n/Config';
+import { Toast } from '../../../shared/notifications/Toast';
 import type { Grade, GradeItemRequest } from '../model/Grade';
 import { GradesService } from '../model/GradesService';
 
@@ -9,8 +10,6 @@ export function useGradesViewModel() {
   const [Items, SetItems] = useState<Grade[]>([]);
   const [Csv, SetCsv] = useState('');
   const [IsLoading, SetIsLoading] = useState(false);
-  const [ErrorMessage, SetErrorMessage] = useState<string | null>(null);
-  const [SavedMessage, SetSavedMessage] = useState<string | null>(null);
 
   const Load = useCallback(async () => {
     const GroupId = Number(ClassGroupId);
@@ -19,8 +18,6 @@ export function useGradesViewModel() {
     }
 
     SetIsLoading(true);
-    SetErrorMessage(null);
-    SetSavedMessage(null);
 
     try {
       const Grades = await GradesService.GetByClassGroup(GroupId);
@@ -32,7 +29,7 @@ export function useGradesViewModel() {
         ).join('\n'),
       );
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      Toast.FromError(CaughtError);
     } finally {
       SetIsLoading(false);
     }
@@ -64,20 +61,18 @@ export function useGradesViewModel() {
       .filter((Item) => Number.isFinite(Item.EnrollmentId) && Item.EnrollmentId > 0);
 
     if (Grades.length === 0) {
-      SetErrorMessage('Validation.Required');
+      Toast.Error(I18next.t('Grades.EmptyCapture'));
       return;
     }
 
     SetIsLoading(true);
-    SetErrorMessage(null);
-    SetSavedMessage(null);
 
     try {
       await GradesService.Save(GroupId, Grades);
-      SetSavedMessage('Saved');
+      Toast.Success(I18next.t('Grades.Saved'));
       await Load();
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      Toast.FromError(CaughtError);
     } finally {
       SetIsLoading(false);
     }
@@ -88,8 +83,6 @@ export function useGradesViewModel() {
     Items,
     Csv,
     IsLoading,
-    ErrorMessage,
-    SavedMessage,
     SetClassGroupId,
     SetCsv,
     Load,

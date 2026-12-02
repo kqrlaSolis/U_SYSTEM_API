@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { usePermissions } from '../../../shared/auth/usePermissions';
-import { GetErrorMessage } from '../../../shared/http/GetErrorMessage';
+import I18next from '../../../shared/i18n/Config';
+import { Toast } from '../../../shared/notifications/Toast';
 import type { StudyPlan } from '../model/StudyPlan';
 import { StudyPlansService } from '../model/StudyPlansService';
 
@@ -27,7 +28,7 @@ export function useStudyPlanListViewModel() {
       SetItems(Result.Items);
       SetTotalCount(Result.TotalCount);
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      SetErrorMessage(Toast.FromError(CaughtError));
     } finally {
       SetIsLoading(false);
     }
@@ -40,13 +41,13 @@ export function useStudyPlanListViewModel() {
   const SetCurrent = useCallback(
     async (Row: StudyPlan) => {
       SetBusyId(Row.Id);
-      SetErrorMessage(null);
 
       try {
         await StudyPlansService.SetCurrent(Row.Id);
+        Toast.Success(I18next.t('StudyPlans.Saved'));
         await Load();
       } catch (CaughtError) {
-        SetErrorMessage(GetErrorMessage(CaughtError));
+        Toast.FromError(CaughtError);
       } finally {
         SetBusyId(null);
       }
@@ -57,13 +58,13 @@ export function useStudyPlanListViewModel() {
   const Remove = useCallback(
     async (Row: StudyPlan) => {
       SetBusyId(Row.Id);
-      SetErrorMessage(null);
 
       try {
         await StudyPlansService.Delete(Row.Id);
+        Toast.Success(I18next.t('Common.DeletedSuccess'));
         await Load();
       } catch (CaughtError) {
-        SetErrorMessage(GetErrorMessage(CaughtError));
+        Toast.FromError(CaughtError);
       } finally {
         SetBusyId(null);
       }

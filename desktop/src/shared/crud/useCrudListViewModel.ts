@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { GetErrorMessage } from '../http/GetErrorMessage';
 import { usePermissions } from '../auth/usePermissions';
-import type { CrudConfig, CrudRow } from './CrudTypes';
+import I18next from '../i18n/Config';
+import { Toast } from '../notifications/Toast';
+import type { CrudConfig, CrudRow, CrudRowAction } from './CrudTypes';
 
 const DefaultPageSize = 20;
 
@@ -27,7 +28,7 @@ export function useCrudListViewModel<TRow extends CrudRow, TRequest>(
       SetItems(Result.Items);
       SetTotalCount(Result.TotalCount);
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      SetErrorMessage(Toast.FromError(CaughtError));
     } finally {
       SetIsLoading(false);
     }
@@ -56,12 +57,27 @@ export function useCrudListViewModel<TRow extends CrudRow, TRequest>(
 
       try {
         await Config.Remove(Row.Id);
+        Toast.Success(I18next.t('Common.DeletedSuccess'));
         await Load();
       } catch (CaughtError) {
-        SetErrorMessage(GetErrorMessage(CaughtError));
+        Toast.FromError(CaughtError);
       }
     },
     [Config, Load],
+  );
+
+  // Acciones extra de fila: avisan el resultado y recargan el listado
+  const RunAction = useCallback(
+    async (Action: CrudRowAction<TRow>, Row: TRow) => {
+      try {
+        await Action.Run(Row);
+        Toast.Success(I18next.t(Action.SuccessKey ?? 'Common.ActionSuccess'));
+        await Load();
+      } catch (CaughtError) {
+        Toast.FromError(CaughtError);
+      }
+    },
+    [Load],
   );
 
   return {
@@ -84,5 +100,6 @@ export function useCrudListViewModel<TRow extends CrudRow, TRequest>(
     ClearFilters,
     Reload: Load,
     Remove,
+    RunAction,
   };
 }

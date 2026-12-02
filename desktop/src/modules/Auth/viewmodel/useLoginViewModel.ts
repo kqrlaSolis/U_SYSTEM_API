@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useAuth } from '../../../shared/auth/AuthContext';
-import { ApiErrorException } from '../../../shared/http/ApiErrorException';
 import I18next from '../../../shared/i18n/Config';
+import { Toast } from '../../../shared/notifications/Toast';
 
 export interface LoginValidationErrors {
   Username?: string;
@@ -16,7 +16,6 @@ export function useLoginViewModel() {
   const [Username, SetUsername] = useState('');
   const [Password, SetPassword] = useState('');
   const [ValidationErrors, SetValidationErrors] = useState<LoginValidationErrors>({});
-  const [ErrorMessage, SetErrorMessage] = useState<string | null>(null);
   const [IsSubmitting, SetIsSubmitting] = useState(false);
 
   const Validate = useCallback((): LoginValidationErrors => {
@@ -47,17 +46,12 @@ export function useLoginViewModel() {
     }
 
     SetIsSubmitting(true);
-    SetErrorMessage(null);
 
     try {
       await Auth.SignIn({ UsernameOrEmail: Username.trim(), Password });
     } catch (CaughtError) {
       // El mensaje ya viene localizado desde la API o desde el HttpClient
-      if (CaughtError instanceof ApiErrorException) {
-        SetErrorMessage(CaughtError.Message);
-      } else {
-        SetErrorMessage(I18next.t('Errors.Unknown'));
-      }
+      Toast.FromError(CaughtError);
     } finally {
       SetIsSubmitting(false);
     }
@@ -67,7 +61,6 @@ export function useLoginViewModel() {
     Username,
     Password,
     ValidationErrors,
-    ErrorMessage,
     IsSubmitting,
     SetUsername,
     SetPassword,

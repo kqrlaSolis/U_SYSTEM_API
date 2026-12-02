@@ -1,4 +1,4 @@
-import { ITAlert, ITInput, ITPage, ITText } from '@axzydev/axzy_ui_system';
+import { ITInput, ITPage, ITText } from '@axzydev/axzy_ui_system';
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppButton, FormField } from '../../../shared/components';
@@ -21,12 +21,6 @@ export function ChangePasswordPage() {
       maxWidth="3xl"
     >
       <form className="USystemStackForm" onSubmit={HandleSubmit} noValidate>
-        {ViewModel.ErrorMessage !== null && (
-          <ITAlert variant="error" title={Translation.t('Common.Error')}>
-            {ViewModel.ErrorMessage}
-          </ITAlert>
-        )}
-
         <FormField
           Label={Translation.t('ChangePassword.Current')}
           HtmlFor="CurrentPassword"

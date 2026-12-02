@@ -45,6 +45,8 @@ export interface CrudRowAction<TRow> {
   Color?: 'primary' | 'danger';
   // Si no se indica, la acción aparece en todas las filas
   IsVisible?: (Row: TRow) => boolean;
+  // Aviso de éxito; si no se indica se usa Common.ActionSuccess
+  SuccessKey?: string;
   Run: (Row: TRow) => Promise<unknown>;
 }
 

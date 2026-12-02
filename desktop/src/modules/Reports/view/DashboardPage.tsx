@@ -41,12 +41,6 @@ export function DashboardPage() {
       onRetry={ViewModel.Reload}
     >
       <div className="USystemDashboard">
-        {ViewModel.RefreshError !== null && (
-          <ITAlert variant="warning" title={Translation.t('Dashboard.RefreshError')}>
-            {ViewModel.RefreshError}
-          </ITAlert>
-        )}
-
         {ViewModel.HasNoTerm ? (
           <ITAlert variant="warning" title={Translation.t('Dashboard.NoTerm')}>
             {Translation.t('Dashboard.NoTermHint')}

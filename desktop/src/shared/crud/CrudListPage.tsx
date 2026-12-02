@@ -52,7 +52,7 @@ export function CrudListPage<TRow extends CrudRow, TRequest>({
               Subject={Row.Id}
               Color={Action.Color ?? 'primary'}
               OnClick={() => {
-                void Action.Run(Row).then(() => ViewModel.Reload());
+                void ViewModel.RunAction(Action, Row);
               }}
             />
           ))}

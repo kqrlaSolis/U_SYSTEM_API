@@ -62,6 +62,7 @@ export const EnrollmentConfig: CrudConfig<Enrollment, EnrollmentRequest> = {
       Permission: 'Enrollments.Cancel',
       Color: 'danger',
       IsVisible: (Row) => Row.Status !== 'Cancelled',
+      SuccessKey: 'Enrollments.Cancelled',
       Run: (Row) => EnrollmentsService.Cancel(Row.Id, 'Cancelada desde el listado'),
     },
   ],

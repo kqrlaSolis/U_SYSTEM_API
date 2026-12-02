@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import I18next from '../i18n/Config';
-import { ApiErrorException } from './ApiErrorException';
+import { Toast } from '../notifications/Toast';
 import type { PagedResult } from './ApiResponse';
 
 export const DefaultPageSize = 20;
@@ -23,18 +22,6 @@ export interface PagedQueryResult<TRow> {
   SetPageSize: (PageSize: number) => void;
   SetSearch: (Search: string) => void;
   Reload: () => void;
-}
-
-function ResolveErrorMessage(CaughtError: unknown): string {
-  if (CaughtError instanceof ApiErrorException) {
-    return CaughtError.Message;
-  }
-
-  if (CaughtError instanceof Error && CaughtError.message.length > 0) {
-    return CaughtError.message;
-  }
-
-  return I18next.t('Errors.Unknown');
 }
 
 // Estado de paginación reutilizable: página, búsqueda, carga y errores.
@@ -82,7 +69,7 @@ export function usePagedQuery<TRow>(Options: PagedQueryOptions<TRow>): PagedQuer
       SetTotalCount(Result.TotalCount ?? 0);
     } catch (CaughtError) {
       if (RequestReference.current === CurrentRequest) {
-        SetErrorMessage(ResolveErrorMessage(CaughtError));
+        SetErrorMessage(Toast.FromError(CaughtError));
       }
     } finally {
       if (RequestReference.current === CurrentRequest) {

@@ -1,4 +1,4 @@
-import { ITAlert, ITBadget, ITCard, ITInput, ITPage, ITStack, ITText } from '@axzydev/axzy_ui_system';
+import { ITBadget, ITCard, ITInput, ITPage, ITStack, ITText } from '@axzydev/axzy_ui_system';
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppButton, DataTable } from '../../../shared/components';
@@ -38,16 +38,8 @@ export function ReEnrollmentPage() {
       title={Translation.t('ReEnrollments.Title')}
       description={Translation.t('ReEnrollments.Subtitle')}
       maxWidth="7xl"
-      error={ViewModel.ErrorMessage ?? undefined}
-      errorTitle={Translation.t('Common.Error')}
     >
       <ITStack spacing={4}>
-        {ViewModel.SavedMessage !== null && (
-          <ITAlert variant="success" title={Translation.t('Common.Saved')}>
-            {Translation.t('ReEnrollments.Created')}
-          </ITAlert>
-        )}
-
         <div className="USystemToolbar">
           <ITInput
             name="ReEnrollmentStudentId"

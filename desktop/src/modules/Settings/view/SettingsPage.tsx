@@ -1,4 +1,4 @@
-import { ITAlert, ITCard, ITInput, ITPage, ITStack, ITText } from '@axzydev/axzy_ui_system';
+import { ITCard, ITInput, ITPage, ITStack, ITText } from '@axzydev/axzy_ui_system';
 import { useTranslation } from 'react-i18next';
 import { AppButton } from '../../../shared/components';
 import { useSettingsViewModel } from '../viewmodel/useSettingsViewModel';
@@ -19,12 +19,6 @@ export function SettingsPage() {
       onRetry={ViewModel.Reload}
     >
       <ITStack spacing={4}>
-        {ViewModel.SavedKey !== null && (
-          <ITAlert variant="success" title={Translation.t('Common.Saved')}>
-            {ViewModel.SavedKey}
-          </ITAlert>
-        )}
-
         {ViewModel.Groups.map((Group) => (
           <ITCard key={Group.Category} title={Group.Category}>
             <ITStack spacing={3}>

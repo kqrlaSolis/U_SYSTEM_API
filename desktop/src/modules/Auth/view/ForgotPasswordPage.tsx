@@ -1,4 +1,4 @@
-import { ITAlert, ITInput } from '@axzydev/axzy_ui_system';
+import { ITInput } from '@axzydev/axzy_ui_system';
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -20,18 +20,6 @@ export function ForgotPasswordPage() {
       <form className="USystemLoginCard" onSubmit={HandleSubmit} noValidate>
         <h1 className="USystemLoginTitle">{Translation.t('ForgotPassword.Title')}</h1>
         <p className="USystemLoginSubtitle">{Translation.t('ForgotPassword.Subtitle')}</p>
-
-        {ViewModel.ErrorMessage !== null && (
-          <ITAlert variant="error" title={Translation.t('Common.Error')}>
-            {ViewModel.ErrorMessage}
-          </ITAlert>
-        )}
-
-        {ViewModel.IsSent && (
-          <ITAlert variant="success" title={Translation.t('ForgotPassword.SentTitle')}>
-            {Translation.t('ForgotPassword.SentHint')}
-          </ITAlert>
-        )}
 
         <FormField
           Label={Translation.t('ForgotPassword.Email')}

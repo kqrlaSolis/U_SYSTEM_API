@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { CrudOption } from '../crud/CrudTypes';
 import type { PagedResult } from '../http/ApiResponse';
+import { SessionCleanup } from '../auth/SessionCleanup';
 import { HttpClient } from '../http/HttpClient';
+import { Toast } from '../notifications/Toast';
 
 // Solo los campos que se muestran en las opciones; los tipos completos viven en cada módulo.
 interface CodeNameRow { Id: number; Code: string; Name: string }
@@ -23,8 +25,12 @@ async function GetFirstPage<TRow>(Path: string): Promise<TRow[]> {
   return Page.Items;
 }
 
-// Cache de catálogos: se consulta una vez por sesión.
+// Cache de catálogos: se consulta una vez por sesión y se descarta al cerrarla.
 let Cache: Promise<CatalogOptions> | null = null;
+
+SessionCleanup.Register(() => {
+  Cache = null;
+});
 
 async function LoadOptions(): Promise<CatalogOptions> {
   if (Cache === null) {
@@ -51,6 +57,11 @@ async function LoadOptions(): Promise<CatalogOptions> {
         })),
       };
     })();
+
+    // Un fallo no se queda en cache: la siguiente pantalla vuelve a intentar
+    Cache.catch(() => {
+      Cache = null;
+    });
   }
 
   return Cache;
@@ -75,8 +86,11 @@ export function useCatalogOptions(): CatalogOptions {
           SetOptions(Loaded);
         }
       })
-      .catch(() => {
-        // Sin catálogos los filtros quedan vacíos; la tabla sigue funcionando
+      .catch((CaughtError: unknown) => {
+        // Sin catálogos los filtros quedan vacíos; la tabla sigue funcionando y se avisa el motivo
+        if (Active) {
+          Toast.FromError(CaughtError);
+        }
       });
 
     return () => {

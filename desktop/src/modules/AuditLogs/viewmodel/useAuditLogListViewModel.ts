@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { GetErrorMessage } from '../../../shared/http/GetErrorMessage';
+import { Toast } from '../../../shared/notifications/Toast';
 import type { AuditLog, AuditLogFilters } from '../model/AuditLog';
 import { AuditLogsService } from '../model/AuditLogsService';
 
@@ -26,7 +26,7 @@ export function useAuditLogListViewModel() {
       SetItems(Result.Items);
       SetTotalCount(Result.TotalCount);
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      SetErrorMessage(Toast.FromError(CaughtError));
     } finally {
       SetIsLoading(false);
     }
@@ -56,7 +56,7 @@ export function useAuditLogListViewModel() {
       const Detail = await AuditLogsService.GetById(Row.Id);
       SetSelected(Detail);
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      Toast.FromError(CaughtError);
     }
   }, []);
 

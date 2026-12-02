@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { GetErrorMessage } from '../../../shared/http/GetErrorMessage';
 import { usePermissions } from '../../../shared/auth/usePermissions';
+import I18next from '../../../shared/i18n/Config';
+import { Toast } from '../../../shared/notifications/Toast';
 import { SettingsService } from '../model/SettingsService';
 import type { SystemSetting } from '../model/SystemSetting';
 
@@ -16,7 +17,6 @@ export function useSettingsViewModel() {
   const [Drafts, SetDrafts] = useState<Record<string, string>>({});
   const [IsLoading, SetIsLoading] = useState(true);
   const [SavingKey, SetSavingKey] = useState<string | null>(null);
-  const [SavedKey, SetSavedKey] = useState<string | null>(null);
   const [ErrorMessage, SetErrorMessage] = useState<string | null>(null);
 
   const Load = useCallback(async () => {
@@ -33,7 +33,7 @@ export function useSettingsViewModel() {
         }, {}),
       );
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      SetErrorMessage(Toast.FromError(CaughtError));
     } finally {
       SetIsLoading(false);
     }
@@ -45,7 +45,6 @@ export function useSettingsViewModel() {
 
   const SetValue = useCallback((SettingKey: string, Value: string) => {
     SetDrafts((Current) => ({ ...Current, [SettingKey]: Value }));
-    SetSavedKey(null);
   }, []);
 
   const IsDirty = useCallback(
@@ -57,7 +56,6 @@ export function useSettingsViewModel() {
     async (Setting: SystemSetting) => {
       const Value = Drafts[Setting.SettingKey] ?? '';
       SetSavingKey(Setting.SettingKey);
-      SetErrorMessage(null);
 
       try {
         const Updated = await SettingsService.Update(Setting.SettingKey, Value);
@@ -65,9 +63,9 @@ export function useSettingsViewModel() {
           Current.map((Item) => (Item.SettingKey === Updated.SettingKey ? Updated : Item)),
         );
         SetDrafts((Current) => ({ ...Current, [Updated.SettingKey]: Updated.SettingValue }));
-        SetSavedKey(Updated.SettingKey);
+        Toast.Success(I18next.t('Settings.Saved', { Key: Updated.SettingKey }));
       } catch (CaughtError) {
-        SetErrorMessage(GetErrorMessage(CaughtError));
+        Toast.FromError(CaughtError);
       } finally {
         SetSavingKey(null);
       }
@@ -93,7 +91,6 @@ export function useSettingsViewModel() {
     Groups,
     IsLoading,
     SavingKey,
-    SavedKey,
     ErrorMessage,
     CanEdit: Permissions.Can('Settings.Edit'),
     GetValue: (Setting: SystemSetting) => Drafts[Setting.SettingKey] ?? Setting.SettingValue,

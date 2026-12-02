@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { GetErrorMessage } from '../../../shared/http/GetErrorMessage';
 import { useAuth } from '../../../shared/auth/AuthContext';
+import { Toast } from '../../../shared/notifications/Toast';
 
 // ViewModel del perfil propio: lee /auth/me una sola vez y expone roles y permisos frescos.
 export function useProfileViewModel() {
@@ -19,7 +19,7 @@ export function useProfileViewModel() {
     try {
       await ReloadCurrentUser();
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      SetErrorMessage(Toast.FromError(CaughtError));
     } finally {
       SetIsLoading(false);
     }

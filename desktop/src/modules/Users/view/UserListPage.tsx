@@ -1,4 +1,4 @@
-import { ITAlert, ITConfirmDialog, ITPage, ITStack, ITText } from '@axzydev/axzy_ui_system';
+import { ITConfirmDialog, ITPage, ITStack, ITText } from '@axzydev/axzy_ui_system';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { AppButton, DataTable, RowActionButton, SearchBox } from '../../../shared/components';
@@ -88,12 +88,6 @@ export function UserListPage() {
       onRetry={ViewModel.Reload}
     >
       <ITStack spacing={4}>
-        {ViewModel.ActionError !== null && (
-          <ITAlert variant="error" title={Translation.t('Common.Error')}>
-            {ViewModel.ActionError}
-          </ITAlert>
-        )}
-
         <div className="USystemToolbar">
           <SearchBox
             Value={ViewModel.Search}

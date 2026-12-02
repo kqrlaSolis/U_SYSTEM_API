@@ -3,6 +3,9 @@ import type { TranslationCatalog } from './Es';
 // Catálogo en inglés: debe mantener paridad exacta con Es.ts (lo exige el tipo).
 export const En: TranslationCatalog = {
   Common: {
+    SavedSuccess: 'Changes saved successfully',
+    DeletedSuccess: 'Record deleted successfully',
+    ActionSuccess: 'Action completed successfully',
     AppName: 'U SYSTEM',
     Save: 'Save',
     Cancel: 'Cancel',
@@ -170,6 +173,9 @@ export const En: TranslationCatalog = {
       Actions: 'Actions',
     },
     Form: {
+      Activated: 'User activated',
+      Deactivated: 'User deactivated',
+      PasswordReset: 'Temporary password generated',
       TitleNew: 'New user',
       TitleEdit: 'Edit user',
       Subtitle: 'Staff account and its roles',
@@ -194,6 +200,7 @@ export const En: TranslationCatalog = {
     ChangePassword: 'Change password',
   },
   ChangePassword: {
+    Done: 'Password updated successfully',
     Title: 'Change password',
     Subtitle: 'Update your password to continue',
     Current: 'Current password',
@@ -205,6 +212,7 @@ export const En: TranslationCatalog = {
     Reused: 'The new password must be different from the current one',
   },
   Settings: {
+    Saved: 'Setting {{Key}} saved',
     Title: 'Settings',
     Subtitle: 'System parameters applied without restarting',
   },
@@ -248,6 +256,8 @@ export const En: TranslationCatalog = {
     },
   },
   AcademicTerms: {
+    Opened: 'Term opened successfully',
+    Closed: 'Term closed successfully',
     Title: 'Terms',
     Subtitle: 'Calendar of the four-month academic terms',
     New: 'New term',
@@ -296,6 +306,8 @@ export const En: TranslationCatalog = {
     },
   },
   Procedures: {
+    Requested: 'Procedure requested successfully',
+    IssuedDone: 'Procedure issued successfully',
     Title: 'Procedure requests',
     Subtitle: 'Folio, status and issuance',
     RequestTitle: 'New request',
@@ -338,6 +350,7 @@ export const En: TranslationCatalog = {
     },
   },
   ReEnrollments: {
+    MissingData: 'Get the proposal and enter the term and groups',
     Title: 'Re-enrollment',
     Subtitle: 'Eligible subjects and re-enrollment creation',
     StudentId: 'Student id',
@@ -360,6 +373,7 @@ export const En: TranslationCatalog = {
     },
   },
   Grades: {
+    EmptyCapture: 'Enter at least one valid line',
     Title: 'Grades',
     Subtitle: 'Bulk capture by group',
     ClassGroup: 'Group id',
@@ -380,6 +394,7 @@ export const En: TranslationCatalog = {
     },
   },
   Tracking: {
+    InvalidStudent: 'Enter a valid student Id',
     Title: 'Tracking',
     Subtitle: 'Transcript and academic progress by student',
     StudentId: 'Student id',
@@ -456,6 +471,7 @@ export const En: TranslationCatalog = {
     InvalidIds: 'Enter valid ids to continue',
   },
   Enrollments: {
+    Cancelled: 'Enrollment cancelled successfully',
     Title: 'Enrollments',
     Subtitle: 'First-time enrollment and group assignment',
     New: 'New enrollment',
@@ -658,6 +674,10 @@ export const En: TranslationCatalog = {
       OldValue: 'Before',
       NewValue: 'After',
     },
+  },
+  Payments: {
+    ChargeCreated: 'Charge registered successfully',
+    ChargeCancelled: 'Charge cancelled successfully',
   },
   Validation: {
     Required: 'This field is required',

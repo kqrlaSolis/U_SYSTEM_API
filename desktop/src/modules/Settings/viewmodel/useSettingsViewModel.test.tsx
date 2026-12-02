@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SystemSetting } from '../model/SystemSetting';
+import { Toast } from '../../../shared/notifications/Toast';
 import { useSettingsViewModel } from './useSettingsViewModel';
 
 const Mocks = vi.hoisted(() => ({ GetAll: vi.fn(), Update: vi.fn() }));
@@ -72,7 +73,7 @@ describe('useSettingsViewModel', () => {
     });
 
     expect(Mocks.Update).toHaveBeenCalledWith('Login.MaxFailedAttempts', '3');
-    expect(RenderedHook.result.current.SavedKey).toBe('Login.MaxFailedAttempts');
+    expect(Toast.GetSnapshot()?.Type).toBe('success');
 
     const UpdatedItem = RenderedHook.result.current.Groups
       .flatMap((Group) => Group.Items)
@@ -82,7 +83,8 @@ describe('useSettingsViewModel', () => {
     expect(UpdatedItem !== undefined && RenderedHook.result.current.IsDirty(UpdatedItem)).toBe(false);
   });
 
-  it('expone el error de la API al guardar', async () => {
+  it('avisa con un toast el error de la API al guardar sin ocultar la página', async () => {
+    Toast.Clear();
     Mocks.GetAll.mockResolvedValue(SampleSettings);
     Mocks.Update.mockRejectedValue(new Error('Valor inválido para Login.MaxFailedAttempts.'));
 
@@ -96,8 +98,10 @@ describe('useSettingsViewModel', () => {
       await RenderedHook.result.current.Save(SampleSettings[0]);
     });
 
-    expect(RenderedHook.result.current.ErrorMessage).toBe(
-      'Valor inválido para Login.MaxFailedAttempts.',
-    );
+    expect(Toast.GetSnapshot()).toMatchObject({
+      Type: 'error',
+      Message: 'Valor inválido para Login.MaxFailedAttempts.',
+    });
+    expect(RenderedHook.result.current.ErrorMessage).toBeNull();
   });
 });

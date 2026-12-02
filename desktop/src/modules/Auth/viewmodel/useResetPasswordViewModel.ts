@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
-import { GetErrorMessage } from '../../../shared/http/GetErrorMessage';
 import I18next from '../../../shared/i18n/Config';
+import { Toast } from '../../../shared/notifications/Toast';
 import { PasswordService } from '../model/PasswordService';
 
 const MinimumPasswordLength = 8;
@@ -14,7 +14,6 @@ export function useResetPasswordViewModel() {
   const [Errors, SetErrors] = useState<Record<string, string>>({});
   const [IsSubmitting, SetIsSubmitting] = useState(false);
   const [IsDone, SetIsDone] = useState(false);
-  const [ErrorMessage, SetErrorMessage] = useState<string | null>(null);
 
   const Submit = useCallback(async () => {
     const ValidationErrors: Record<string, string> = {};
@@ -41,7 +40,6 @@ export function useResetPasswordViewModel() {
     }
 
     SetIsSubmitting(true);
-    SetErrorMessage(null);
 
     try {
       await PasswordService.ResetPasswordAsync({
@@ -50,8 +48,9 @@ export function useResetPasswordViewModel() {
         NewPassword,
       });
       SetIsDone(true);
+      Toast.Success(`${I18next.t('ResetPassword.DoneTitle')}. ${I18next.t('ResetPassword.DoneHint')}`);
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      Toast.FromError(CaughtError);
     } finally {
       SetIsSubmitting(false);
     }
@@ -65,7 +64,6 @@ export function useResetPasswordViewModel() {
     Errors,
     IsSubmitting,
     IsDone,
-    ErrorMessage,
     SetEmail,
     SetToken,
     SetNewPassword,

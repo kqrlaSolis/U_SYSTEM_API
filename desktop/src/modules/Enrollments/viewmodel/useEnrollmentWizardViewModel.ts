@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { usePermissions } from '../../../shared/auth/usePermissions';
-import { GetErrorMessage } from '../../../shared/http/GetErrorMessage';
 import I18next from '../../../shared/i18n/Config';
+import { Toast } from '../../../shared/notifications/Toast';
 import type { EnrollmentChecklist } from '../model/EnrollmentChecklist';
 import { EnrollmentsService } from '../model/EnrollmentsService';
 
@@ -19,26 +19,23 @@ export function useEnrollmentWizardViewModel() {
   const [FilePath, SetFilePath] = useState('');
   const [Checklist, SetChecklist] = useState<EnrollmentChecklist | null>(null);
   const [IsLoading, SetIsLoading] = useState(false);
-  const [ErrorMessage, SetErrorMessage] = useState<string | null>(null);
-  const [SuccessMessage, SetSuccessMessage] = useState<string | null>(null);
 
   const LoadChecklist = useCallback(async () => {
     const ParsedStudent = Number(StudentId);
     const ParsedTerm = Number(TermId);
 
     if (!Number.isFinite(ParsedStudent) || ParsedStudent <= 0 || !Number.isFinite(ParsedTerm) || ParsedTerm <= 0) {
-      SetErrorMessage(I18next.t('Wizard.InvalidIds'));
+      Toast.Error(I18next.t('Wizard.InvalidIds'));
       return;
     }
 
     SetIsLoading(true);
-    SetErrorMessage(null);
 
     try {
       SetChecklist(await EnrollmentsService.GetChecklist(ParsedStudent, ParsedTerm));
       SetStep(3);
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      Toast.FromError(CaughtError);
     } finally {
       SetIsLoading(false);
     }
@@ -49,8 +46,6 @@ export function useEnrollmentWizardViewModel() {
       const ParsedStudent = Number(StudentId);
 
       SetIsLoading(true);
-      SetErrorMessage(null);
-      SetSuccessMessage(null);
 
       try {
         await EnrollmentsService.RegisterDocument(ParsedStudent, {
@@ -58,10 +53,10 @@ export function useEnrollmentWizardViewModel() {
           FilePath: FilePath.trim() === '' ? null : FilePath.trim(),
           Notes: null,
         });
-        SetSuccessMessage(I18next.t('Wizard.DocumentRegistered'));
+        Toast.Success(I18next.t('Wizard.DocumentRegistered'));
         SetChecklist(await EnrollmentsService.GetChecklist(ParsedStudent, Number(TermId)));
       } catch (CaughtError) {
-        SetErrorMessage(GetErrorMessage(CaughtError));
+        Toast.FromError(CaughtError);
       } finally {
         SetIsLoading(false);
       }
@@ -74,15 +69,13 @@ export function useEnrollmentWizardViewModel() {
       const ParsedStudent = Number(StudentId);
 
       SetIsLoading(true);
-      SetErrorMessage(null);
-      SetSuccessMessage(null);
 
       try {
         await EnrollmentsService.ValidateDocument(DocumentId);
-        SetSuccessMessage(I18next.t('Wizard.DocumentValidated'));
+        Toast.Success(I18next.t('Wizard.DocumentValidated'));
         SetChecklist(await EnrollmentsService.GetChecklist(ParsedStudent, Number(TermId)));
       } catch (CaughtError) {
-        SetErrorMessage(GetErrorMessage(CaughtError));
+        Toast.FromError(CaughtError);
       } finally {
         SetIsLoading(false);
       }
@@ -101,8 +94,6 @@ export function useEnrollmentWizardViewModel() {
       .filter((Item) => Number.isFinite(Item) && Item > 0);
 
     SetIsLoading(true);
-    SetErrorMessage(null);
-    SetSuccessMessage(null);
 
     try {
       let TargetEnrollment = ParsedEnrollment;
@@ -122,10 +113,10 @@ export function useEnrollmentWizardViewModel() {
       }
 
       await EnrollmentsService.Confirm(TargetEnrollment);
-      SetSuccessMessage(I18next.t('Wizard.Confirmed'));
+      Toast.Success(I18next.t('Wizard.Confirmed'));
       SetStep(5);
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      Toast.FromError(CaughtError);
     } finally {
       SetIsLoading(false);
     }
@@ -143,8 +134,6 @@ export function useEnrollmentWizardViewModel() {
     FilePath,
     Checklist,
     IsLoading,
-    ErrorMessage,
-    SuccessMessage,
     SetStudentId,
     SetTermId,
     SetCareerId,

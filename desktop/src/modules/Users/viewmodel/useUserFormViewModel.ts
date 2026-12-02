@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { usePermissions } from '../../../shared/auth/usePermissions';
-import { GetErrorMessage } from '../../../shared/http/GetErrorMessage';
 import { useNavigate } from 'react-router-dom';
 import I18next from '../../../shared/i18n/Config';
+import { Toast } from '../../../shared/notifications/Toast';
 import type { Role } from '../../Roles/model/Role';
 import { RolesService } from '../../Roles/model/RolesService';
 import type { User } from '../model/User';
@@ -74,7 +74,7 @@ export function useUserFormViewModel(UserId?: number) {
         );
       }
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      SetErrorMessage(Toast.FromError(CaughtError));
     } finally {
       SetIsLoading(false);
     }
@@ -141,7 +141,6 @@ export function useUserFormViewModel(UserId?: number) {
     }
 
     SetIsSubmitting(true);
-    SetErrorMessage(null);
 
     const Request = {
       FirstName: Form.FirstName.trim(),
@@ -161,6 +160,7 @@ export function useUserFormViewModel(UserId?: number) {
           RoleIds: SelectedRoleIds,
         });
         SetTemporaryPassword(Created.TemporaryPassword);
+        Toast.Success(I18next.t('Common.SavedSuccess'));
         Navigator('/users', { replace: true });
       } else {
         await UsersService.Update(UserId, Request);
@@ -168,10 +168,11 @@ export function useUserFormViewModel(UserId?: number) {
         if (CanAssignRoles) {
           await UsersService.AssignRoles(UserId, SelectedRoleIds);
         }
+        Toast.Success(I18next.t('Common.SavedSuccess'));
         Navigator('/users', { replace: true });
       }
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      Toast.FromError(CaughtError);
     } finally {
       SetIsSubmitting(false);
     }
@@ -183,13 +184,13 @@ export function useUserFormViewModel(UserId?: number) {
     }
 
     SetIsSubmitting(true);
-    SetErrorMessage(null);
 
     try {
       const Updated = await UsersService.SetStatus(UserId, !IsActive);
       SetIsActive(Updated.IsActive);
+      Toast.Success(I18next.t(Updated.IsActive ? 'Users.Form.Activated' : 'Users.Form.Deactivated'));
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      Toast.FromError(CaughtError);
     } finally {
       SetIsSubmitting(false);
     }
@@ -201,13 +202,13 @@ export function useUserFormViewModel(UserId?: number) {
     }
 
     SetIsSubmitting(true);
-    SetErrorMessage(null);
 
     try {
       const Response = await UsersService.ResetPassword(UserId);
       SetTemporaryPassword(Response.TemporaryPassword);
+      Toast.Success(I18next.t('Users.Form.PasswordReset'));
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      Toast.FromError(CaughtError);
     } finally {
       SetIsSubmitting(false);
     }

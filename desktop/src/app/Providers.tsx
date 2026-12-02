@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { HashRouter } from 'react-router-dom';
 import { AuthProvider } from '../shared/auth/AuthContext';
 import { I18nProvider } from '../shared/i18n/I18nProvider';
+import { ToastHost } from '../shared/notifications/ToastHost';
 
 export interface ProvidersProps {
   // `children` es la prop nativa de React: no se renombra.
@@ -18,6 +19,7 @@ export function Providers({ children }: ProvidersProps) {
     <I18nProvider>
       <AuthProvider>
         <HashRouter>{children}</HashRouter>
+        <ToastHost />
       </AuthProvider>
     </I18nProvider>
   );

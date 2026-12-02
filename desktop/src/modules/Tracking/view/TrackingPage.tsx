@@ -25,8 +25,6 @@ export function TrackingPage() {
       title={Translation.t('Tracking.Title')}
       description={Translation.t('Tracking.Subtitle')}
       maxWidth="7xl"
-      error={ViewModel.ErrorMessage ?? undefined}
-      errorTitle={Translation.t('Common.Error')}
     >
       <ITStack spacing={4}>
         <div className="USystemToolbar">

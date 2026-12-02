@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { GetErrorMessage } from '../../../shared/http/GetErrorMessage';
 import I18next from '../../../shared/i18n/Config';
+import { Toast } from '../../../shared/notifications/Toast';
 import type { AcademicTermRequest } from '../model/AcademicTerm';
 import { AcademicTermsService } from '../model/AcademicTermsService';
 
@@ -75,7 +75,7 @@ export function useAcademicTermFormViewModel(TermId?: number) {
         GradeReportCloseDate: Term.GradeReportCloseDate,
       });
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      SetErrorMessage(Toast.FromError(CaughtError));
     } finally {
       SetIsLoading(false);
     }
@@ -140,7 +140,6 @@ export function useAcademicTermFormViewModel(TermId?: number) {
     };
 
     SetIsSubmitting(true);
-    SetErrorMessage(null);
 
     try {
       if (!IsEditing || TermId === undefined) {
@@ -149,9 +148,10 @@ export function useAcademicTermFormViewModel(TermId?: number) {
         await AcademicTermsService.Update(TermId, Request);
       }
 
+      Toast.Success(I18next.t('Common.SavedSuccess'));
       Navigator('/academic-terms', { replace: true });
     } catch (CaughtError) {
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      Toast.FromError(CaughtError);
     } finally {
       SetIsSubmitting(false);
     }
