@@ -33,9 +33,9 @@ INSERT INTO UserRoles (UserId, RoleId) VALUES
 -- Carreras (Psicología queda sin plan para probar el alta de un plan desde la app)
 -- ---------------------------------------------------------------------
 INSERT INTO Careers (Id, Code, Name, Level, TermCount, TotalCredits, Modality, IsActive) VALUES
-  (1, 'ISC', 'Ingeniería en Sistemas Computacionales', 'Bachelor', 9, 270, 'OnSite', 1),
-  (2, 'LAE', 'Licenciatura en Administración de Empresas', 'Bachelor', 9, 270, 'OnSite', 1),
-  (3, 'LPS', 'Licenciatura en Psicología', 'Bachelor', 9, 270, 'Hybrid', 1);
+  (1, 'ISC', 'Ingeniería en Sistemas Computacionales', 'Licenciatura', 9, 270, 'Escolarizada', 1),
+  (2, 'LAE', 'Licenciatura en Administración de Empresas', 'Licenciatura', 9, 270, 'Escolarizada', 1),
+  (3, 'LPS', 'Licenciatura en Psicología', 'Licenciatura', 9, 270, 'Escolarizada, Sabatina', 1);
 
 -- ---------------------------------------------------------------------
 -- Materias: Inglés (compartido), ISC (101-130) y LAE (201-230)

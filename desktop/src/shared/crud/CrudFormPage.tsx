@@ -6,6 +6,7 @@ import {
   ITSlideToggle,
   ITStack,
 } from '@axzydev/axzy_ui_system';
+import type { ITInputProps } from '@axzydev/axzy_ui_system';
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -170,7 +171,9 @@ export function CrudFormPage<TRow extends CrudRow, TRequest>({
             ) : (
               <ITInput
                 name={Field.Name}
-                type={Field.Type ?? 'text'}
+                // ITInput pasa el tipo tal cual al <input>, pero sus tipos no declaran 'date'.
+                // No se usa ITDatePicker: al salir con una fecha inválida la reemplaza por la de hoy.
+                type={(Field.Type ?? 'text') as ITInputProps['type']}
                 value={ViewModel.Values[Field.Name] ?? ''}
                 onChange={(Event: React.ChangeEvent<HTMLInputElement>) => {
                   ViewModel.SetValue(Field.Name, Event.target.value);

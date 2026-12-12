@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ApiErrorException } from '../http/ApiErrorException';
-import { GetErrorMessage } from '../http/GetErrorMessage';
 import I18next from '../i18n/Config';
 import { Toast } from '../notifications/Toast';
 import type { CrudConfig, CrudRow } from './CrudTypes';
@@ -101,7 +100,8 @@ export function useCrudFormViewModel<TRow extends CrudRow, TRequest>(
           SetErrors((Current) => ({ ...Current, ...FieldErrors }));
         }
       }
-      SetErrorMessage(GetErrorMessage(CaughtError));
+      // Solo toast: ErrorMessage reemplaza el formulario completo y se perdería lo capturado
+      Toast.FromError(CaughtError);
     } finally {
       SetIsSubmitting(false);
     }

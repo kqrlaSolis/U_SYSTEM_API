@@ -170,6 +170,42 @@ describe('HttpClient', () => {
     expect(ApiError.Status).toBe(409);
   });
 
+  it('usa el mensaje de la API aunque el sobre de error no traiga Data (WhenWritingNull)', async () => {
+    FetchMock.mockResolvedValue(
+      BuildResponse(400, {
+        Success: false,
+        Message: 'La contraseña actual no es correcta.',
+        Errors: [
+          { Code: 'Auth.CurrentPasswordInvalid', Field: '', Message: 'La contraseña actual no es correcta.' },
+        ],
+        TraceId: '00-test',
+      }),
+    );
+
+    const CaughtError = await HttpClient.Post('/api/v1/auth/change-password', {}).catch(
+      (ErrorThrown: unknown) => ErrorThrown,
+    );
+
+    expect(CaughtError).toBeInstanceOf(ApiErrorException);
+    expect((CaughtError as ApiErrorException).Message).toBe('La contraseña actual no es correcta.');
+    expect((CaughtError as ApiErrorException).Code).toBe('Auth.CurrentPasswordInvalid');
+  });
+
+  it('anexa el detalle de validación cuando el mensaje general es genérico', async () => {
+    FetchMock.mockResolvedValue(
+      BuildResponse(400, {
+        Success: false,
+        Message: 'Los datos enviados no son válidos.',
+        Errors: [{ Code: 'Validation.InvalidEmail', Field: 'Email', Message: 'El correo no es válido.' }],
+      }),
+    );
+
+    await expect(HttpClient.Post('/api/v1/users', {})).rejects.toMatchObject({
+      Message: 'Los datos enviados no son válidos. El correo no es válido.',
+      Code: 'Validation.InvalidEmail',
+    });
+  });
+
   it('traduce a ApiErrorException un fallo de red', async () => {
     FetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
 

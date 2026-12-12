@@ -35,8 +35,8 @@ camelCase. Los comentarios (`--`) van en español.
 
 | Tabla.Columna | Valores |
 |---|---|
-| `Careers.Level` | `Bachelor`, `Engineering`, `Master` |
-| `Careers.Modality` | `OnSite`, `Online`, `Hybrid` |
+| `Careers.Level` | `Licenciatura`, `Maestría`, `Doctorado` |
+| `Careers.Modality` | `Escolarizada`, `Sabatina`, `Dominical` (una o varias separadas por coma) |
 | `StudyPlanSubjects.Type` | `Mandatory`, `Elective` |
 | `AcademicTerms.Status` | `Planned`, `Open`, `InProgress`, `Closed` |
 | `CourseMaterials.Type` | `Syllabus`, `Outline`, `Bibliography`, `File`, `Link` |
