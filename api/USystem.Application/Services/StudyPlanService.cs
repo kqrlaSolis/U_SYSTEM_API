@@ -207,8 +207,9 @@ public class StudyPlanService : IStudyPlanService
             throw new ValidationException("Validation.OutOfRange", nameof(Request.Subjects));
         }
 
+        // La malla se puede guardar incompleta y seguir después (la app avisa); excederse sí es un error.
         var AssignedCredits = Items.Sum(Item => (int)SubjectsById[Item.SubjectId].Credits);
-        if (AssignedCredits != Plan.TotalCredits)
+        if (AssignedCredits > Plan.TotalCredits)
         {
             throw new BusinessRuleException(
                 "StudyPlans.CreditsMismatch",
@@ -310,8 +311,8 @@ public class StudyPlanService : IStudyPlanService
         var SubjectsById = Subjects.ToDictionary(Subject => Subject.Id);
         var AssignedCredits = StudyPlanMapper.SumCredits(PlanSubjects, SubjectsById);
 
-        // Publicar exige que la malla cubra los créditos del plan
-        if (AssignedCredits != Plan.TotalCredits)
+        // Un plan incompleto puede ser el vigente (la app avisa); solo se rechaza si excede sus créditos
+        if (AssignedCredits > Plan.TotalCredits)
         {
             throw new BusinessRuleException(
                 "StudyPlans.CreditsMismatch",

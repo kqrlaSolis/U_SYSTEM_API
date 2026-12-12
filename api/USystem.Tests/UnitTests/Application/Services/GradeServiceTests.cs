@@ -35,6 +35,9 @@ public class GradeServiceTests
         Grades
             .Setup(Repo => Repo.GetByClassGroupAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<Grade>());
+        Grades
+            .Setup(Repo => Repo.GetStudentsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<ClassGroupStudent>());
 
         return (
             new GradeService(
@@ -155,7 +158,7 @@ public class GradeServiceTests
     }
 
     [Fact]
-    public async Task GetByClassGroupAsync_MapeaCalificaciones()
+    public async Task GetByClassGroupAsync_DevuelveUnaFilaPorAlumnoInscrito()
     {
         var (Service, Grades, _) = CreateService();
 
@@ -166,10 +169,25 @@ public class GradeServiceTests
                 new() { Id = 1, EnrollmentId = 10, ClassGroupId = 3, Ordinary = 9m, Status = "Passed" },
             });
 
+        Grades
+            .Setup(Repo => Repo.GetStudentsAsync(3, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<ClassGroupStudent>
+            {
+                new(11, "A002", "Luis", "Díaz", null),
+                new(10, "A001", "Ana", "García", "López"),
+            });
+
         var Items = await Service.GetByClassGroupAsync(3);
 
-        Assert.Single(Items);
-        Assert.Equal(9m, Items[0].Ordinary);
+        Assert.Equal(new long[] { 11, 10 }, Items.Select(Item => Item.EnrollmentId));
+        // Sin calificación: fila vacía lista para capturar
+        Assert.Equal("Luis Díaz", Items[0].FullName);
+        Assert.Equal(0, Items[0].Id);
+        Assert.Null(Items[0].FinalScore);
+        Assert.Equal("InProgress", Items[0].Status);
+        Assert.Equal("Ana García López", Items[1].FullName);
+        Assert.Equal(9m, Items[1].Ordinary);
+        Assert.Equal("Passed", Items[1].Status);
     }
 
     [Fact]

@@ -146,13 +146,48 @@ public class StudyPlanServiceTests
     }
 
     [Fact]
-    public async Task ReplaceSubjectsRejectsACreditMismatch()
+    public async Task ReplaceSubjectsAllowsAnIncompleteCurriculum()
+    {
+        var Service = BuildService();
+        SetupPlanSubjects(5, 1);
+
+        _Plans
+            .Setup(Repository => Repository.GetByIdAsync(5, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(BuildPlan(TotalCredits: 20));
+        _Subjects
+            .Setup(Repository => Repository.GetByIdsAsync(
+                It.IsAny<IReadOnlyCollection<int>>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { new Subject { Id = 1, Code = "MAT-101", Name = "Mate", Credits = 8 } });
+
+        var Response = await Service.ReplaceSubjectsAsync(
+            5,
+            new StudyPlanSubjectsRequest
+            {
+                Subjects = new List<StudyPlanSubjectItem>
+                {
+                    new() { SubjectId = 1, TermNumber = 1, Type = "Mandatory" },
+                },
+            });
+
+        Assert.Equal(8, Response.AssignedCredits);
+        Assert.Equal(20, Response.TotalCredits);
+        _Plans.Verify(
+            Repository => Repository.ReplaceSubjectsAsync(
+                5,
+                It.Is<IReadOnlyCollection<StudyPlanSubject>>(Items => Items.Count == 1),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task ReplaceSubjectsRejectsMoreCreditsThanThePlan()
     {
         var Service = BuildService();
 
         _Plans
             .Setup(Repository => Repository.GetByIdAsync(5, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(BuildPlan(TotalCredits: 20));
+            .ReturnsAsync(BuildPlan(TotalCredits: 5));
         _Subjects
             .Setup(Repository => Repository.GetByIdsAsync(
                 It.IsAny<IReadOnlyCollection<int>>(),
@@ -171,7 +206,7 @@ public class StudyPlanServiceTests
 
         Assert.Equal("StudyPlans.CreditsMismatch", Error.Code);
         Assert.Equal("8", Error.Values["SubjectCredits"]);
-        Assert.Equal("20", Error.Values["PlanCredits"]);
+        Assert.Equal("5", Error.Values["PlanCredits"]);
     }
 
     [Fact]
@@ -278,7 +313,7 @@ public class StudyPlanServiceTests
     }
 
     [Fact]
-    public async Task SetCurrentRequiresTheFullCreditLoad()
+    public async Task SetCurrentAllowsAnIncompletePlan()
     {
         var Service = BuildService();
         SetupPlanSubjects(5, 1);
@@ -286,6 +321,28 @@ public class StudyPlanServiceTests
         _Plans
             .Setup(Repository => Repository.GetByIdAsync(5, It.IsAny<CancellationToken>()))
             .ReturnsAsync(BuildPlan(TotalCredits: 20));
+        _Subjects
+            .Setup(Repository => Repository.GetByIdsAsync(
+                It.IsAny<IReadOnlyCollection<int>>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { new Subject { Id = 1, Code = "MAT-101", Name = "Mate", Credits = 8 } });
+
+        var Response = await Service.SetCurrentAsync(5);
+
+        Assert.True(Response.IsCurrent);
+        Assert.Equal(8, Response.AssignedCredits);
+        Assert.Equal(20, Response.TotalCredits);
+    }
+
+    [Fact]
+    public async Task SetCurrentRejectsMoreCreditsThanThePlan()
+    {
+        var Service = BuildService();
+        SetupPlanSubjects(5, 1);
+
+        _Plans
+            .Setup(Repository => Repository.GetByIdAsync(5, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(BuildPlan(TotalCredits: 5));
         _Subjects
             .Setup(Repository => Repository.GetByIdsAsync(
                 It.IsAny<IReadOnlyCollection<int>>(),

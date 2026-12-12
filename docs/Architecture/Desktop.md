@@ -43,6 +43,11 @@ View  ──usa──►  ViewModel (hook)  ──usa──►  Model (Service +
     `ITToast` de AXZY UI arriba al centro durante 3000 ms. Nada de `ITAlert` para el resultado de una
     acción. El `error` de `ITPage` queda solo para cuando la **carga** falla y no hay nada que mostrar
     (esa falla también se avisa con toast).
+15. **Fechas con `DateInput`:** todo campo de captura o filtro de fecha usa `shared/components/DateInput`
+    (o `Type: 'date'` en un `CrudConfig`), que entrega `YYYY-MM-DD`. Nada de inputs de texto ni de `ITDatePicker`
+    directo: hasta la 1.8.21 reemplaza una fecha vacía o incompleta por la de hoy, y `DateInput` lo evita.
+16. **Nada de Ids en pantalla:** el usuario busca o elige por nombre (`SearchSelect`, catálogos de
+    `useCatalogOptions`) y las tablas muestran nombres. Un Id nunca se muestra ni se pide.
 
 ## Chasis: `ITLayout` + `ITPage`
 

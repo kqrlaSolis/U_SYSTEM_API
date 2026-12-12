@@ -51,6 +51,7 @@ public class TeacherService : ITeacherService
         var Email = Request.Email.Trim();
 
         await EnsureUniqueAsync(EmployeeNumber, Email, null, Cancellation);
+        await EnsureUserIsFreeAsync(Request.UserId, null, Cancellation);
 
         var NewTeacher = new Teacher
         {
@@ -74,7 +75,7 @@ public class TeacherService : ITeacherService
             nameof(Teacher),
             NewTeacher.Id.ToString(CultureInfo.InvariantCulture),
             null,
-            new { NewTeacher.EmployeeNumber, NewTeacher.FirstName, NewTeacher.PaternalLastName, NewTeacher.Email },
+            new { NewTeacher.EmployeeNumber, NewTeacher.FirstName, NewTeacher.PaternalLastName, NewTeacher.Email, NewTeacher.UserId },
             Cancellation);
 
         return TeacherMapper.ToDto(NewTeacher);
@@ -92,8 +93,9 @@ public class TeacherService : ITeacherService
         var Email = Request.Email.Trim();
 
         await EnsureUniqueAsync(EmployeeNumber, Email, Teacher.Id, Cancellation);
+        await EnsureUserIsFreeAsync(Request.UserId, Teacher.Id, Cancellation);
 
-        var Before = new { Teacher.EmployeeNumber, Teacher.Email, Teacher.IsActive };
+        var Before = new { Teacher.EmployeeNumber, Teacher.Email, Teacher.UserId, Teacher.IsActive };
 
         Teacher.EmployeeNumber = EmployeeNumber;
         Teacher.FirstName = Request.FirstName.Trim();
@@ -114,7 +116,7 @@ public class TeacherService : ITeacherService
             nameof(Teacher),
             Teacher.Id.ToString(CultureInfo.InvariantCulture),
             Before,
-            new { Teacher.EmployeeNumber, Teacher.Email, Teacher.IsActive },
+            new { Teacher.EmployeeNumber, Teacher.Email, Teacher.UserId, Teacher.IsActive },
             Cancellation);
 
         return TeacherMapper.ToDto(Teacher);
@@ -167,6 +169,26 @@ public class TeacherService : ITeacherService
             throw BusinessRuleException.Conflict(
                 "Teachers.EmailTaken",
                 new Dictionary<string, string> { ["Email"] = Email });
+        }
+    }
+
+    // La cuenta decide qué grupos ve el docente: no puede pertenecer a dos fichas
+    private async Task EnsureUserIsFreeAsync(long? UserId, int? ExcludeTeacherId, CancellationToken Cancellation)
+    {
+        if (UserId is null)
+        {
+            return;
+        }
+
+        var Linked = await _TeacherRepository.GetByUserIdAsync(UserId.Value, Cancellation);
+        if (Linked is not null && Linked.Id != ExcludeTeacherId)
+        {
+            throw BusinessRuleException.Conflict(
+                "Teachers.UserTaken",
+                new Dictionary<string, string>
+                {
+                    ["Teacher"] = $"{Linked.FirstName} {Linked.PaternalLastName}",
+                });
         }
     }
 

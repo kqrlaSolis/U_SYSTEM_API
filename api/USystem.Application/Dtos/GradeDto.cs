@@ -3,9 +3,14 @@ namespace USystem.Application.Dtos;
 
 public class GradeDto
 {
+    // 0 cuando el alumno todavía no tiene calificación en el grupo
     public long Id { get; set; }
 
     public long EnrollmentId { get; set; }
+
+    public string StudentNumber { get; set; } = string.Empty;
+
+    public string FullName { get; set; } = string.Empty;
 
     public int ClassGroupId { get; set; }
 

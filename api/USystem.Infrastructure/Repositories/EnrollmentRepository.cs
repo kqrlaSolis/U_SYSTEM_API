@@ -51,8 +51,21 @@ public class EnrollmentRepository : IEnrollmentRepository
 
         if (!string.IsNullOrWhiteSpace(Query.Search))
         {
-            var Search = Query.Search.Trim();
-            Source = Source.Where(Enrollment => Enrollment.Status.Contains(Search));
+            // Cada palabra puede ser parte de la matrícula, el nombre o los apellidos: "ana garcía"
+            foreach (var Word in Query.Search.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            {
+                Source = Source.Where(Enrollment => _Context.Students.Any(Student =>
+                    Student.Id == Enrollment.StudentId
+                    && (Student.StudentNumber.Contains(Word)
+                        || Student.FirstName.Contains(Word)
+                        || Student.PaternalLastName.Contains(Word)
+                        || (Student.MaternalLastName != null && Student.MaternalLastName.Contains(Word)))));
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(Query.Status))
+        {
+            Source = Source.Where(Enrollment => Enrollment.Status == Query.Status);
         }
 
         var TotalCount = await Source.CountAsync(Cancellation);

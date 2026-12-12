@@ -68,6 +68,7 @@
   "Teachers.NotFound": "Teacher not found.",
   "Teachers.EmployeeNumberTaken": "A teacher with employee number {{EmployeeNumber}} already exists.",
   "Teachers.EmailTaken": "A teacher or user with the email {{Email}} already exists.",
+  "Teachers.UserTaken": "That user account is already linked to {{Teacher}}.",
   "Teachers.HasGroups": "The teacher has assigned class groups and can only be deactivated.",
   "Teachers.SubjectNotEnabled": "The teacher is not enabled for subject {{Subject}}.",
   "ClassGroups.NotFound": "Class group not found.",

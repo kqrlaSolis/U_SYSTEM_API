@@ -57,6 +57,45 @@ public class TeacherServiceTests
     }
 
     [Fact]
+    public async Task UpdateAsync_CuentaLigadaAOtroDocente_DevuelveConflicto()
+    {
+        var (Service, Repository) = CreateService();
+        var Teacher = new Teacher { Id = 1 };
+        Repository.Setup(Repo => Repo.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(Teacher);
+        Repository
+            .Setup(Repo => Repo.GetByUserIdAsync(70, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Teacher { Id = 2, FirstName = "Ana", PaternalLastName = "Ruiz", UserId = 70 });
+
+        var Error = await Assert.ThrowsAsync<BusinessRuleException>(() => Service.UpdateAsync(1, BuildUpdate(70)));
+
+        Assert.Equal("Teachers.UserTaken", Error.Code);
+        Assert.Null(Teacher.UserId);
+    }
+
+    [Fact]
+    public async Task UpdateAsync_CuentaPropiaOLibre_LigaLaCuenta()
+    {
+        var (Service, Repository) = CreateService();
+        var Teacher = new Teacher { Id = 1, UserId = 70 };
+        Repository.Setup(Repo => Repo.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(Teacher);
+        Repository.Setup(Repo => Repo.GetByUserIdAsync(70, It.IsAny<CancellationToken>())).ReturnsAsync(Teacher);
+
+        Assert.Equal(70, (await Service.UpdateAsync(1, BuildUpdate(70))).UserId);
+        Assert.Equal(71, (await Service.UpdateAsync(1, BuildUpdate(71))).UserId);
+    }
+
+    private static UpdateTeacherRequest BuildUpdate(long? UserId)
+        => new()
+        {
+            EmployeeNumber = "D-0001",
+            FirstName = "Laura",
+            PaternalLastName = "Mendoza",
+            Email = "laura.mendoza@usystem.local",
+            UserId = UserId,
+            IsActive = true,
+        };
+
+    [Fact]
     public async Task CreateAsync_NumeroDeEmpleadoDuplicado_DevuelveConflicto()
     {
         var (Service, Repository) = CreateService();

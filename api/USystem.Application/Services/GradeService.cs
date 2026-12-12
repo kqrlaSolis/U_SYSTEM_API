@@ -146,8 +146,24 @@ public class GradeService : IGradeService
 
     private async Task<IReadOnlyList<GradeDto>> ListAsync(int ClassGroupId, CancellationToken Cancellation)
     {
-        var Grades = await _GradeRepository.GetByClassGroupAsync(ClassGroupId, Cancellation);
-        return Grades.Select(ToDto).ToList();
+        // Una fila por alumno inscrito, aunque todavía no tenga calificación: así se captura por nombre
+        var Students = await _GradeRepository.GetStudentsAsync(ClassGroupId, Cancellation);
+        var Grades = (await _GradeRepository.GetByClassGroupAsync(ClassGroupId, Cancellation))
+            .GroupBy(Grade => Grade.EnrollmentId)
+            .ToDictionary(Attempts => Attempts.Key, Attempts => Attempts.MinBy(Grade => Grade.AttemptNumber)!);
+
+        return Students
+            .Select(Student => ToDto(
+                Grades.GetValueOrDefault(Student.EnrollmentId) ?? new Grade
+                {
+                    EnrollmentId = Student.EnrollmentId,
+                    ClassGroupId = ClassGroupId,
+                    AttemptNumber = 1,
+                    EvaluationType = "Ordinary",
+                    Status = "InProgress",
+                },
+                Student))
+            .ToList();
     }
 
     // Solo se acota a quien es Teacher sin un rol con alcance sobre todos los grupos
@@ -170,11 +186,16 @@ public class GradeService : IGradeService
         }
     }
 
-    private static GradeDto ToDto(Grade Grade)
+    private static GradeDto ToDto(Grade Grade, ClassGroupStudent Student)
         => new()
         {
             Id = Grade.Id,
             EnrollmentId = Grade.EnrollmentId,
+            StudentNumber = Student.StudentNumber,
+            FullName = string.Join(
+                ' ',
+                new[] { Student.FirstName, Student.PaternalLastName, Student.MaternalLastName }
+                    .Where(Part => !string.IsNullOrWhiteSpace(Part))),
             ClassGroupId = Grade.ClassGroupId,
             Partial1 = Grade.Partial1,
             Partial2 = Grade.Partial2,

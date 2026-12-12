@@ -12,6 +12,23 @@ public class GradeRepository : IGradeRepository
 
     public GradeRepository(USystemDbContext Context) => _Context = Context;
 
+    public async Task<IReadOnlyList<ClassGroupStudent>> GetStudentsAsync(
+        int ClassGroupId,
+        CancellationToken Cancellation = default)
+        => await (
+            from Link in _Context.EnrollmentClassGroups.AsNoTracking()
+            join Enrollment in _Context.Enrollments.AsNoTracking() on Link.EnrollmentId equals Enrollment.Id
+            join Student in _Context.Students.AsNoTracking() on Enrollment.StudentId equals Student.Id
+            where Link.ClassGroupId == ClassGroupId && Enrollment.Status != "Cancelled"
+            orderby Student.PaternalLastName, Student.MaternalLastName, Student.FirstName
+            select new ClassGroupStudent(
+                Enrollment.Id,
+                Student.StudentNumber,
+                Student.FirstName,
+                Student.PaternalLastName,
+                Student.MaternalLastName))
+            .ToListAsync(Cancellation);
+
     public async Task<IReadOnlyList<Grade>> GetByClassGroupAsync(
         int ClassGroupId,
         CancellationToken Cancellation = default)

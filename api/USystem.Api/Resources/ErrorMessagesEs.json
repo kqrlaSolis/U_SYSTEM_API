@@ -68,6 +68,7 @@
   "Teachers.NotFound": "Docente no encontrado.",
   "Teachers.EmployeeNumberTaken": "Ya existe un docente con el número de empleado {{EmployeeNumber}}.",
   "Teachers.EmailTaken": "Ya existe un docente o usuario con el correo {{Email}}.",
+  "Teachers.UserTaken": "Esa cuenta de usuario ya está ligada a {{Teacher}}.",
   "Teachers.HasGroups": "El docente tiene grupos asignados: solo se puede desactivar.",
   "Teachers.SubjectNotEnabled": "El docente no está habilitado para la materia {{Subject}}.",
   "ClassGroups.NotFound": "Grupo no encontrado.",
