@@ -69,7 +69,8 @@ public class CareerRepository : ICareerRepository
 
         if (!string.IsNullOrWhiteSpace(Query.Modality))
         {
-            Source = Source.Where(Career => Career.Modality == Query.Modality);
+            var Modality = Query.Modality.Trim();
+            Source = Source.Where(Career => Career.Modality.Contains(Modality));
         }
 
         if (Query.IsActive is not null)

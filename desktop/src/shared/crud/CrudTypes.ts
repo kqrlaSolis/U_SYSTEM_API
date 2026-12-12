@@ -9,21 +9,41 @@ export interface CrudRow {
   Id: number;
 }
 
-export type CrudFieldType = 'text' | 'number' | 'email' | 'password' | 'switch' | 'select';
+export type CrudFieldType =
+  | 'text'
+  | 'number'
+  | 'email'
+  | 'password'
+  | 'date'
+  | 'switch'
+  | 'select'
+  | 'multiselect';
 
 export interface CrudOption {
   value: string;
   label: string;
-  // Compatibilidad con OptionType de AXZY UI (índice de cadenas)
+  // Compatibilidad con OptionType de AXZY UI (índice de cadenas; admite labelKey opcional)
   [Key: string]: string;
 }
+
+export type CrudCatalogKey =
+  | 'Careers'
+  | 'Terms'
+  | 'CurrentTerms'
+  | 'Plans'
+  | 'Students'
+  | 'Groups'
+  | 'OpenGroups';
 
 export interface CrudField {
   Name: string;
   LabelKey: string;
   Type?: CrudFieldType;
   Required?: boolean;
-  // Opciones de un campo select (valores estáticos del catálogo)
+  PlaceholderKey?: string;
+  // Opciones dinámicas cargadas desde los catálogos de la API
+  CatalogKey?: CrudCatalogKey;
+  // Opciones de un campo select o multiselect (valores estáticos del catálogo)
   Options?: CrudOption[];
 }
 

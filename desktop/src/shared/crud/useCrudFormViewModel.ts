@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ApiErrorException } from '../http/ApiErrorException';
 import { GetErrorMessage } from '../http/GetErrorMessage';
 import I18next from '../i18n/Config';
 import type { CrudConfig, CrudRow } from './CrudTypes';
@@ -44,6 +45,16 @@ export function useCrudFormViewModel<TRow extends CrudRow, TRequest>(
 
   const SetValue = useCallback((Name: string, Value: string) => {
     SetValues((Current) => ({ ...Current, [Name]: Value }));
+    if (Value.trim().length > 0) {
+      SetErrors((Current) => {
+        if (Current[Name] === undefined) {
+          return Current;
+        }
+        const NextErrors = { ...Current };
+        delete NextErrors[Name];
+        return NextErrors;
+      });
+    }
   }, []);
 
   const Submit = useCallback(async () => {
@@ -75,6 +86,20 @@ export function useCrudFormViewModel<TRow extends CrudRow, TRequest>(
 
       Navigator(Config.Route, { replace: true });
     } catch (CaughtError) {
+      if (CaughtError instanceof ApiErrorException && CaughtError.Errors.length > 0) {
+        const FieldErrors: Record<string, string> = {};
+        for (const ErrorItem of CaughtError.Errors) {
+          const RawField = ErrorItem.Field ?? '';
+          // Normaliza nombres de binding como "$.BirthDate" o "Request.BirthDate"
+          const FieldName = RawField.replace(/^\$\./, '').split('.').pop() ?? RawField;
+          if (FieldName.length > 0 && ErrorItem.Message) {
+            FieldErrors[FieldName] = ErrorItem.Message;
+          }
+        }
+        if (Object.keys(FieldErrors).length > 0) {
+          SetErrors((Current) => ({ ...Current, ...FieldErrors }));
+        }
+      }
       SetErrorMessage(GetErrorMessage(CaughtError));
     } finally {
       SetIsSubmitting(false);

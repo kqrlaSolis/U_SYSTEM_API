@@ -64,6 +64,17 @@ public class ClassGroupRepository : IClassGroupRepository
             Source = Source.Where(Group => Group.Code.Contains(Search));
         }
 
+        if (Query.AcademicTermId is not null)
+        {
+            Source = Source.Where(Group => Group.AcademicTermId == Query.AcademicTermId);
+        }
+
+        if (!string.IsNullOrWhiteSpace(Query.Status))
+        {
+            var Status = Query.Status.Trim();
+            Source = Source.Where(Group => Group.Status == Status);
+        }
+
         var TotalCount = await Source.CountAsync(Cancellation);
         var Items = await Source
             .OrderBy(Group => Group.Code)

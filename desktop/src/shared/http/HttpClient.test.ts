@@ -143,6 +143,33 @@ describe('HttpClient', () => {
     expect(ApiError.GetErrorCodesByField()).toEqual({ Email: ['Users.DuplicateEmail'] });
   });
 
+  it('conserva el mensaje localizado cuando la API omite Data al ser null en errores 409', async () => {
+    FetchMock.mockResolvedValue(
+      BuildResponse(409, {
+        Success: false,
+        Message: 'El alumno ya tiene una inscripción en ese periodo.',
+        Errors: [
+          {
+            Code: 'Enrollments.Duplicate',
+            Field: '',
+            Message: 'El alumno ya tiene una inscripción en ese periodo.',
+          },
+        ],
+        TraceId: '00-no-data',
+      }),
+    );
+
+    const CaughtError = await HttpClient.Post('/api/v1/enrollments', {}).catch(
+      (ErrorThrown: unknown) => ErrorThrown,
+    );
+
+    expect(CaughtError).toBeInstanceOf(ApiErrorException);
+    const ApiError = CaughtError as ApiErrorException;
+    expect(ApiError.Code).toBe('Enrollments.Duplicate');
+    expect(ApiError.Message).toBe('El alumno ya tiene una inscripción en ese periodo.');
+    expect(ApiError.Status).toBe(409);
+  });
+
   it('traduce a ApiErrorException un fallo de red', async () => {
     FetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
 

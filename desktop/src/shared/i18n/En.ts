@@ -218,6 +218,18 @@ export const En: TranslationCatalog = {
     Edit: 'Edit career',
     Empty: 'No careers registered',
     Search: 'Search by code or name',
+    LevelPlaceholder: 'Select a level',
+    Levels: {
+      Bachelor: 'Bachelor',
+      Master: 'Master',
+      Doctorate: 'Doctorate',
+    },
+    ModalityPlaceholder: 'Select one or more modalities',
+    Modalities: {
+      Schooled: 'Schooled',
+      Saturday: 'Saturday',
+      Sunday: 'Sunday',
+    },
     Columns: {
       Code: 'Code',
       Name: 'Name',
@@ -471,8 +483,17 @@ export const En: TranslationCatalog = {
       Status: 'Status',
     },
     Fields: {
-      ClassGroupIds: 'Groups (comma-separated ids)',
+      Student: 'Student',
+      Term: 'Term',
+      Career: 'Career',
+      ClassGroupIds: 'Open groups',
       Notes: 'Notes',
+    },
+    Placeholders: {
+      Student: 'Select a student',
+      Term: 'Select a term',
+      Career: 'Select a career',
+      ClassGroupIds: 'Select one or more open groups with capacity',
     },
   },
   CourseMaterials: {
@@ -558,6 +579,9 @@ export const En: TranslationCatalog = {
     Filters: {
       Career: 'Career',
       Current: 'Current',
+    },
+    Placeholders: {
+      Select: 'Select a study plan',
     },
     Title: 'Study plans',
     Subtitle: 'Curriculum by term with prerequisites',

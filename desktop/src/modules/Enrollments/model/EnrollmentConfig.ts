@@ -2,13 +2,7 @@ import type { CrudConfig } from '../../../shared/crud';
 import type { Enrollment, EnrollmentRequest } from './Enrollment';
 import { EnrollmentsService } from './EnrollmentsService';
 
-const StatusOptions = [
-  { value: 'Draft', label: 'Borrador' },
-  { value: 'Confirmed', label: 'Confirmada' },
-  { value: 'Cancelled', label: 'Cancelada' },
-];
-
-// Inscripción de primer ingreso: los grupos se capturan como lista separada por comas.
+// Inscripción de primer ingreso: selectores de alumno, periodo, carrera y grupos abiertos.
 export const EnrollmentConfig: CrudConfig<Enrollment, EnrollmentRequest> = {
   Route: '/enrollments',
   TitleKey: 'Enrollments.Title',
@@ -32,21 +26,47 @@ export const EnrollmentConfig: CrudConfig<Enrollment, EnrollmentRequest> = {
   ],
 
   Fields: [
-    { Name: 'StudentId', LabelKey: 'Enrollments.Columns.Student', Type: 'number', Required: true },
-    { Name: 'AcademicTermId', LabelKey: 'Enrollments.Columns.Term', Type: 'number', Required: true },
-    { Name: 'CareerId', LabelKey: 'Enrollments.Columns.Career', Type: 'number', Required: true },
-    { Name: 'ClassGroupIds', LabelKey: 'Enrollments.Fields.ClassGroupIds', Required: true },
+    {
+      Name: 'StudentId',
+      LabelKey: 'Enrollments.Fields.Student',
+      Type: 'select',
+      CatalogKey: 'Students',
+      PlaceholderKey: 'Enrollments.Placeholders.Student',
+      Required: true,
+    },
+    {
+      Name: 'AcademicTermId',
+      LabelKey: 'Enrollments.Fields.Term',
+      Type: 'select',
+      CatalogKey: 'Terms',
+      PlaceholderKey: 'Enrollments.Placeholders.Term',
+      Required: true,
+    },
+    {
+      Name: 'CareerId',
+      LabelKey: 'Enrollments.Fields.Career',
+      Type: 'select',
+      CatalogKey: 'Careers',
+      PlaceholderKey: 'Enrollments.Placeholders.Career',
+      Required: true,
+    },
+    {
+      Name: 'ClassGroupIds',
+      LabelKey: 'Enrollments.Fields.ClassGroupIds',
+      Type: 'multiselect',
+      CatalogKey: 'OpenGroups',
+      PlaceholderKey: 'Enrollments.Placeholders.ClassGroupIds',
+      Required: true,
+    },
     { Name: 'Notes', LabelKey: 'Enrollments.Fields.Notes' },
-    { Name: 'Status', LabelKey: 'Enrollments.Columns.Status', Type: 'select', Options: StatusOptions },
   ],
 
   EmptyForm: {
-    StudentId: '1',
-    AcademicTermId: '1',
-    CareerId: '1',
-    ClassGroupIds: '1',
+    StudentId: '',
+    AcademicTermId: '',
+    CareerId: '',
+    ClassGroupIds: '',
     Notes: '',
-    Status: 'Draft',
   },
 
   List: (Page, PageSize, Search) => EnrollmentsService.GetPaged(Page, PageSize, Search),
