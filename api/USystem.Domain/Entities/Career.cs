@@ -16,7 +16,7 @@ public class Career : AuditableEntity
     // Nombre
     public string Name { get; set; } = string.Empty;
 
-    // Bachelor, Engineering, Master
+    // Licenciatura, Maestría, Doctorado
     public string Level { get; set; } = string.Empty;
 
     // Duración en cuatrimestres
@@ -25,7 +25,7 @@ public class Career : AuditableEntity
     // Créditos totales
     public short TotalCredits { get; set; }
 
-    // OnSite, Online, Hybrid
+    // Escolarizada, Sabatina, Dominical (admite una o varias separadas por coma)
     public string Modality { get; set; } = string.Empty;
 
     // Activa

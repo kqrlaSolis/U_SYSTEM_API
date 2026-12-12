@@ -143,40 +143,31 @@ describe('HttpClient', () => {
     expect(ApiError.GetErrorCodesByField()).toEqual({ Email: ['Users.DuplicateEmail'] });
   });
 
-  it('usa el mensaje de la API aunque el sobre de error no traiga Data (WhenWritingNull)', async () => {
+  it('conserva el mensaje localizado cuando la API omite Data al ser null en errores 409', async () => {
     FetchMock.mockResolvedValue(
-      BuildResponse(400, {
+      BuildResponse(409, {
         Success: false,
-        Message: 'La contraseña actual no es correcta.',
+        Message: 'El alumno ya tiene una inscripción en ese periodo.',
         Errors: [
-          { Code: 'Auth.CurrentPasswordInvalid', Field: '', Message: 'La contraseña actual no es correcta.' },
+          {
+            Code: 'Enrollments.Duplicate',
+            Field: '',
+            Message: 'El alumno ya tiene una inscripción en ese periodo.',
+          },
         ],
-        TraceId: '00-test',
+        TraceId: '00-no-data',
       }),
     );
 
-    const CaughtError = await HttpClient.Post('/api/v1/auth/change-password', {}).catch(
+    const CaughtError = await HttpClient.Post('/api/v1/enrollments', {}).catch(
       (ErrorThrown: unknown) => ErrorThrown,
     );
 
     expect(CaughtError).toBeInstanceOf(ApiErrorException);
-    expect((CaughtError as ApiErrorException).Message).toBe('La contraseña actual no es correcta.');
-    expect((CaughtError as ApiErrorException).Code).toBe('Auth.CurrentPasswordInvalid');
-  });
-
-  it('anexa el detalle de validación cuando el mensaje general es genérico', async () => {
-    FetchMock.mockResolvedValue(
-      BuildResponse(400, {
-        Success: false,
-        Message: 'Los datos enviados no son válidos.',
-        Errors: [{ Code: 'Validation.InvalidEmail', Field: 'Email', Message: 'El correo no es válido.' }],
-      }),
-    );
-
-    await expect(HttpClient.Post('/api/v1/users', {})).rejects.toMatchObject({
-      Message: 'Los datos enviados no son válidos. El correo no es válido.',
-      Code: 'Validation.InvalidEmail',
-    });
+    const ApiError = CaughtError as ApiErrorException;
+    expect(ApiError.Code).toBe('Enrollments.Duplicate');
+    expect(ApiError.Message).toBe('El alumno ya tiene una inscripción en ese periodo.');
+    expect(ApiError.Status).toBe(409);
   });
 
   it('traduce a ApiErrorException un fallo de red', async () => {

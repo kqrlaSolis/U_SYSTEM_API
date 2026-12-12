@@ -62,7 +62,8 @@ function IsApiResponse(Value: unknown): Value is ApiResponse<unknown> {
     typeof Value === 'object' &&
     Value !== null &&
     'Success' in Value &&
-    typeof (Value as { Success: unknown }).Success === 'boolean'
+    typeof (Value as Record<string, unknown>).Success === 'boolean' &&
+    'Message' in Value
   );
 }
 

@@ -37,7 +37,10 @@ public class EnrollmentRepository : IEnrollmentRepository
 
     public Task<int> CountInGroupAsync(int ClassGroupId, CancellationToken Cancellation = default)
         => _Context.EnrollmentClassGroups.CountAsync(
-            Item => Item.ClassGroupId == ClassGroupId,
+            Item =>
+                Item.ClassGroupId == ClassGroupId
+                && _Context.Enrollments.Any(
+                    Enrollment => Enrollment.Id == Item.EnrollmentId && Enrollment.Status != "Cancelled"),
             Cancellation);
 
     public async Task<PagedResult<Enrollment>> GetPagedAsync(

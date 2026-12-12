@@ -224,6 +224,18 @@ export const Es = {
     Edit: 'Editar carrera',
     Empty: 'No hay carreras registradas',
     Search: 'Buscar por clave o nombre',
+    LevelPlaceholder: 'Selecciona un nivel',
+    Levels: {
+      Bachelor: 'Licenciatura',
+      Master: 'Maestría',
+      Doctorate: 'Doctorado',
+    },
+    ModalityPlaceholder: 'Selecciona una o más modalidades',
+    Modalities: {
+      Schooled: 'Escolarizada',
+      Saturday: 'Sabatina',
+      Sunday: 'Dominical',
+    },
     Columns: {
       Code: 'Clave',
       Name: 'Nombre',
@@ -485,8 +497,17 @@ export const Es = {
       Status: 'Estatus',
     },
     Fields: {
-      ClassGroupIds: 'Grupos (ids separados por coma)',
+      Student: 'Alumno',
+      Term: 'Periodo',
+      Career: 'Carrera',
+      ClassGroupIds: 'Grupos abiertos',
       Notes: 'Notas',
+    },
+    Placeholders: {
+      Student: 'Selecciona un alumno',
+      Term: 'Selecciona un periodo',
+      Career: 'Selecciona una carrera',
+      ClassGroupIds: 'Selecciona uno o más grupos abiertos con cupo',
     },
   },
   CourseMaterials: {
@@ -572,6 +593,9 @@ export const Es = {
     Filters: {
       Career: 'Carrera',
       Current: 'Vigente',
+    },
+    Placeholders: {
+      Select: 'Selecciona un plan de estudios',
     },
     Title: 'Planes de estudio',
     Subtitle: 'Malla curricular por cuatrimestre y seriación',
