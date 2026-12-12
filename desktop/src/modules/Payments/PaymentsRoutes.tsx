@@ -8,7 +8,7 @@ import { PaymentConceptListPage } from './view/PaymentConceptListPage';
 export const PaymentsRoutes: ModuleRoutes = {
   Name: 'Payments',
   Menu: [
-    { Id: 'payment-concepts', Path: '/payment-concepts', LabelKey: 'Nav.Payments', Icon: 'Payments', Permission: 'Payments.View' },
+    { Id: 'payment-concepts', Path: '/payment-concepts', LabelKey: 'Nav.Payments', Icon: 'Payments', Permission: 'Payments.View', IsHidden: true },
   ],
   Private: (
     <>

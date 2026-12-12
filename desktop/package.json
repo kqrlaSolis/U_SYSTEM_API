@@ -24,7 +24,7 @@
     "dist:mac": "npm run version:bump && npm run build && npm run build:electron && electron-builder --mac"
   },
   "dependencies": {
-    "@axzydev/axzy_ui_system": "^1.6.0",
+    "@axzydev/axzy_ui_system": "^1.8.21",
     "i18next": "^25.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

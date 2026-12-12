@@ -17,6 +17,7 @@ export type CrudFieldType =
   | 'date'
   | 'switch'
   | 'select'
+  | 'searchselect'
   | 'multiselect';
 
 export interface CrudOption {
@@ -32,6 +33,9 @@ export type CrudCatalogKey =
   | 'CurrentTerms'
   | 'Plans'
   | 'Students'
+  | 'Subjects'
+  | 'Teachers'
+  | 'TeacherUsers'
   | 'Groups'
   | 'OpenGroups';
 
@@ -41,15 +45,29 @@ export interface CrudField {
   Type?: CrudFieldType;
   Required?: boolean;
   PlaceholderKey?: string;
+  HelpKey?: string;
+  // Sin este permiso el campo no se muestra y se guarda el valor que ya tenía
+  Permission?: string;
   // Opciones dinámicas cargadas desde los catálogos de la API
   CatalogKey?: CrudCatalogKey;
+  // Dato del alumno elegido en el formulario: se llena solo y no se edita
+  StudentKey?: 'careerId' | 'studyPlanId';
   // Opciones de un campo select o multiselect (valores estáticos del catálogo)
   Options?: CrudOption[];
+}
+
+// Props de un editor propio de módulo (ver FieldEditors en CrudFormPage)
+export interface CrudFieldEditorProps {
+  Value: string;
+  OnChange: (Value: string) => void;
+  IsDisabled: boolean;
 }
 
 export interface CrudColumn<TRow> {
   Field: string;
   HeaderKey: string;
+  // El campo guarda un Id: se muestra el nombre que le corresponde en ese catálogo
+  CatalogKey?: CrudCatalogKey;
   Type?: DataTableColumn<TRow>['Type'];
   Render?: (Row: TRow) => ReactNode;
 }
@@ -106,6 +124,9 @@ export interface CrudConfig<TRow extends CrudRow, TRequest> {
 
   // Acciones extra por fila: el listado dibuja un botón por acción y recarga al terminar
   RowActions?: CrudRowAction<TRow>[];
+
+  // Validación propia del módulo: campo → clave del mensaje de error
+  Validate?: (Values: Record<string, string>) => Record<string, string>;
 
   ToForm: (Row: TRow) => Record<string, string>;
   FromForm: (Values: Record<string, string>) => TRequest;

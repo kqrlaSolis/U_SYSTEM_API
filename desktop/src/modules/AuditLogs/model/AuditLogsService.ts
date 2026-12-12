@@ -17,7 +17,8 @@ export const AuditLogsService = {
       Module: Filters.Module,
       Action: Filters.Action,
       From: Filters.From,
-      To: Filters.To,
+      // El filtro es por día y la API compara fecha y hora: se incluye el día completo
+      To: Filters.To === '' ? '' : `${Filters.To}T23:59:59`,
     });
   },
 

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import {
-  GetNavigationModules,
+  GetVisibleModules,
+  IsModuleInMenu,
   type NavigationIconName,
   type NavigationModule,
 } from '../../../app/layout/NavigationModules';
@@ -19,6 +20,12 @@ export interface HomeIndicator {
   Icon: NavigationIconName;
   Path: string | null;
 }
+
+// Indicadores que dependen de un módulo que puede estar oculto
+const IndicatorModules: Record<string, string> = {
+  charges: 'payment-concepts',
+  procedures: 'procedure-types',
+};
 
 export interface HomeShortcut {
   Id: string;
@@ -64,7 +71,7 @@ const ShortcutGroups: { Id: string; TitleKey: string; ModuleIds: string[] }[] = 
 ];
 
 const QuickActions: (HomeQuickAction & { Permission: string })[] = [
-  { Id: 'enroll', Path: '/enrollment-wizard', LabelKey: 'Home.Actions.Enroll', Permission: 'Enrollments.Create' },
+  { Id: 'enroll', Path: '/enrollments/new', LabelKey: 'Home.Actions.Enroll', Permission: 'Enrollments.Create' },
   { Id: 'student', Path: '/students/new', LabelKey: 'Home.Actions.NewStudent', Permission: 'Students.Create' },
   { Id: 'grades', Path: '/grades', LabelKey: 'Home.Actions.CaptureGrades', Permission: 'Grades.Capture' },
 ];
@@ -102,7 +109,7 @@ export function useHomeViewModel(Today: Date = new Date()) {
   const PathIf = (Path: string, Permission: string): string | null =>
     Permissions.Can(Permission) ? Path : null;
 
-  const Indicators: HomeIndicator[] =
+  const AllIndicators: HomeIndicator[] =
     Dashboard === null
       ? []
       : [
@@ -118,7 +125,7 @@ export function useHomeViewModel(Today: Date = new Date()) {
             Id: 'groups',
             LabelKey: 'Dashboard.Groups',
             Value: FormatNumber(Dashboard.OpenClassGroups, Language),
-            Hint: Translation.t('Home.TeachersHint', { Count: Dashboard.ActiveTeachers }),
+            Hint: Translation.t('Home.TeachersHint', { count: Dashboard.ActiveTeachers }),
             Icon: 'ClassGroups',
             Path: PathIf('/class-groups', 'ClassGroups.View'),
           },
@@ -134,17 +141,19 @@ export function useHomeViewModel(Today: Date = new Date()) {
             Id: 'procedures',
             LabelKey: 'Home.PendingProcedures',
             Value: FormatNumber(Dashboard.RequestedProcedures, Language),
-            Hint: Translation.t('Home.IssuedHint', { Count: Dashboard.IssuedProcedures }),
+            Hint: Translation.t('Home.IssuedHint', { count: Dashboard.IssuedProcedures }),
             Icon: 'Procedures',
             Path: PathIf('/procedures', 'Procedures.View'),
           },
         ];
+  const Indicators = AllIndicators.filter(
+    (Indicator) =>
+      IndicatorModules[Indicator.Id] === undefined || IsModuleInMenu(IndicatorModules[Indicator.Id]),
+  );
 
   const Term: TermSummary | null = BuildTermSummary(Dashboard, Language, Today);
 
-  const Visible = GetNavigationModules().filter(
-    (Module) => Module.Id !== 'home' && (Module.Permission === null || Permissions.Can(Module.Permission)),
-  );
+  const Visible = GetVisibleModules(CurrentUser).filter((Module) => Module.Id !== 'home');
   const Grouped = new Set(ShortcutGroups.flatMap((Group) => Group.ModuleIds));
   const ToShortcut = (Module: NavigationModule): HomeShortcut => ({
     Id: Module.Id,
@@ -179,7 +188,7 @@ export function useHomeViewModel(Today: Date = new Date()) {
     ReloadSummary: Summary.Reload,
     Indicators,
     Term,
-    HasNoTerm: Dashboard !== null && Dashboard.CurrentTermId === null,
+    HasNoTerm: Dashboard !== null && (Dashboard.CurrentTermId ?? null) === null,
     QuickActions: QuickActions.filter((Action) => Permissions.Can(Action.Permission)),
     Groups,
   };

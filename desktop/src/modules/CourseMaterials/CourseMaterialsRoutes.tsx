@@ -7,7 +7,7 @@ import { CourseMaterialListPage } from './view/CourseMaterialListPage';
 export const CourseMaterialsRoutes: ModuleRoutes = {
   Name: 'CourseMaterials',
   Menu: [
-    { Id: 'course-materials', Path: '/course-materials', LabelKey: 'Nav.CourseMaterials', Icon: 'CourseMaterials', Permission: 'CourseMaterials.View' },
+    { Id: 'course-materials', Path: '/course-materials', LabelKey: 'Nav.CourseMaterials', Icon: 'CourseMaterials', Permission: 'CourseMaterials.View', IsHidden: true },
   ],
   Private: (
     <>

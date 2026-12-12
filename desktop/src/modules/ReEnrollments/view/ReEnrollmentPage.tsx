@@ -1,7 +1,7 @@
-import { ITBadget, ITCard, ITInput, ITPage, ITStack, ITText } from '@axzydev/axzy_ui_system';
+import { ITBadget, ITCard, ITMultiSelect, ITPage, ITSelect, ITStack, ITText } from '@axzydev/axzy_ui_system';
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppButton, DataTable } from '../../../shared/components';
+import { AppButton, DataTable, FormField, SearchSelect } from '../../../shared/components';
 import type { DataTableColumn } from '../../../shared/components';
 import type { EligibleSubject } from '../viewmodel/useReEnrollmentViewModel';
 import { useReEnrollmentViewModel } from '../viewmodel/useReEnrollmentViewModel';
@@ -41,15 +41,18 @@ export function ReEnrollmentPage() {
     >
       <ITStack spacing={4}>
         <div className="USystemToolbar">
-          <ITInput
-            name="ReEnrollmentStudentId"
-            type="number"
-            placeholder={Translation.t('ReEnrollments.StudentId')}
-            value={ViewModel.StudentId}
-            onChange={(Event: React.ChangeEvent<HTMLInputElement>) => {
-              ViewModel.SetStudentId(Event.target.value);
-            }}
-          />
+          <div className="USystemToolbarField">
+            <FormField Label={Translation.t('Tracking.Student')} HtmlFor="ReEnrollmentStudentId">
+              <SearchSelect
+                Name="ReEnrollmentStudentId"
+                Options={ViewModel.Students}
+                Value={ViewModel.StudentId}
+                OnChange={ViewModel.SelectStudent}
+                Placeholder={Translation.t('Common.SearchStudent')}
+                IsDisabled={ViewModel.IsLoading}
+              />
+            </FormField>
+          </div>
           <AppButton
             Label={Translation.t('ReEnrollments.Propose')}
             IsLoading={ViewModel.IsLoading}
@@ -81,23 +84,35 @@ export function ReEnrollmentPage() {
 
         <ITCard title={Translation.t('ReEnrollments.CreateTitle')}>
           <ITStack spacing={3}>
-            <ITInput
-              name="ReEnrollmentTermId"
-              type="number"
-              placeholder={Translation.t('ReEnrollments.TermId')}
-              value={ViewModel.TermId}
-              onChange={(Event: React.ChangeEvent<HTMLInputElement>) => {
-                ViewModel.SetTermId(Event.target.value);
-              }}
-            />
-            <ITInput
-              name="ReEnrollmentGroupIds"
-              placeholder={Translation.t('ReEnrollments.GroupIds')}
-              value={ViewModel.GroupIds}
-              onChange={(Event: React.ChangeEvent<HTMLInputElement>) => {
-                ViewModel.SetGroupIds(Event.target.value);
-              }}
-            />
+            <FormField Label={Translation.t('ReEnrollments.Term')} HtmlFor="ReEnrollmentTermId" IsRequired>
+              <ITSelect
+                name="ReEnrollmentTermId"
+                options={ViewModel.Terms}
+                value={ViewModel.TermId}
+                placeholder={Translation.t('Enrollments.Placeholders.Term')}
+                onChange={(Event: React.ChangeEvent<HTMLSelectElement>) => {
+                  ViewModel.SelectTerm(Event.target.value);
+                }}
+                disabled={ViewModel.IsLoading}
+              />
+            </FormField>
+            <FormField Label={Translation.t('ReEnrollments.Groups')} HtmlFor="ReEnrollmentGroupIds" IsRequired>
+              <ITMultiSelect
+                name="ReEnrollmentGroupIds"
+                options={ViewModel.Groups}
+                value={ViewModel.GroupIds}
+                placeholder={Translation.t(
+                  ViewModel.TermId === ''
+                    ? 'ReEnrollments.ChooseTermFirst'
+                    : 'Enrollments.Placeholders.ClassGroupIds',
+                )}
+                searchable
+                onChange={(Values: (string | number)[]) => {
+                  ViewModel.SetGroupIds(Values.map(String));
+                }}
+                disabled={ViewModel.IsLoading || ViewModel.TermId === ''}
+              />
+            </FormField>
             {ViewModel.CanCreate && (
               <AppButton
                 Label={Translation.t('ReEnrollments.Create')}

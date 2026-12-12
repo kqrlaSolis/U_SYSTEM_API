@@ -7,7 +7,7 @@ import { NotificationListPage } from './view/NotificationListPage';
 export const NotificationsRoutes: ModuleRoutes = {
   Name: 'Notifications',
   Menu: [
-    { Id: 'notifications', Path: '/notifications', LabelKey: 'Nav.Notifications', Icon: 'Notifications', Permission: 'Notifications.View' },
+    { Id: 'notifications', Path: '/notifications', LabelKey: 'Nav.Notifications', Icon: 'Notifications', Permission: 'Notifications.View', IsHidden: true },
   ],
   Private: (
     <>

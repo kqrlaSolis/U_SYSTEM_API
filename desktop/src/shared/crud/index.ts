@@ -4,6 +4,7 @@ export type {
   CrudCatalogKey,
   CrudConfig,
   CrudField,
+  CrudFieldEditorProps,
   CrudFieldType,
   CrudOption,
   CrudRow,

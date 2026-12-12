@@ -73,8 +73,35 @@ body {
   min-width: 240px;
 }
 
+.USystemToolbarField {
+  flex: 1 1 320px;
+}
+
 .USystemToolbarMeta {
   font-size: 0.875rem;
+}
+
+/* DateInput no deja pasar el blur a AXZY UI, que por eso conserva el anillo de foco */
+.USystemDateInput input:not(:focus) {
+  box-shadow: none !important;
+}
+
+/* Horarios de un grupo: día, inicio, fin y quitar en un renglón */
+.USystemScheduleEditor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.USystemScheduleRow {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  align-items: start;
+  gap: 0.75rem;
+}
+
+.USystemScheduleRow > :last-child {
+  margin-top: 1.75rem;
 }
 
 .USystemTableState {
@@ -148,7 +175,8 @@ body {
 
 /* Modo oscuro de inicio y dashboard: tonos propios, no una inversión automática */
 .dark .USystemHome,
-.dark .USystemDashboard {
+.dark .USystemDashboard,
+.dark .USystemGrades {
   --usystem-surface-strong: #182235;
   --usystem-border: #2b3a55;
   --usystem-text: #e6ecf5;
@@ -721,4 +749,184 @@ body {
   gap: 0.75rem;
   font-size: 0.8rem;
   color: var(--usystem-text-muted);
+}
+
+/* Captura de calificaciones -------------------------------------------- */
+.USystemGrades {
+  color: var(--usystem-text);
+}
+
+.USystemGradeFacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.USystemGradeFacts > div {
+  padding: 0.75rem 1rem;
+  background-color: var(--usystem-surface-strong);
+  border: 1px solid var(--usystem-border);
+  border-radius: 12px;
+}
+
+.USystemGradeFacts dt {
+  font-size: 0.8125rem;
+  color: var(--usystem-text-muted);
+}
+
+.USystemGradeFacts dd {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.USystemGradeScroll {
+  overflow-x: auto;
+}
+
+.USystemGradeTable {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+}
+
+.USystemGradeTable thead th {
+  padding: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: left;
+  color: var(--usystem-text-muted);
+  border-bottom: 1px solid var(--usystem-border);
+}
+
+.USystemGradeTable thead .USystemGradeScoreHeader {
+  text-align: center;
+}
+
+.USystemGradeTable tbody th,
+.USystemGradeTable tbody td {
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--usystem-border);
+}
+
+.USystemGradeTable tbody td {
+  padding-inline: 0.25rem;
+}
+
+.USystemGradeTable tbody tr:last-child > * {
+  border-bottom: none;
+}
+
+.USystemGradeTable tbody th {
+  font-weight: 400;
+  color: var(--usystem-text);
+  text-align: left;
+  border-left: 3px solid transparent;
+}
+
+/* El nombre no se pierde al recorrer la tabla en ventanas angostas */
+.USystemGradeTable tr > th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 140px;
+}
+
+.USystemGradeTable tr > * {
+  background-color: var(--usystem-surface-strong);
+}
+
+.USystemGradeTable thead th,
+.USystemGradeTable .USystemGradeChanged > * {
+  background-image: linear-gradient(var(--usystem-tint), var(--usystem-tint));
+}
+
+.USystemGradeTable .USystemGradeChanged th {
+  border-left-color: var(--usystem-mint);
+}
+
+.USystemGradeName {
+  display: block;
+  font-weight: 600;
+}
+
+.USystemGradeNumber {
+  font-size: 0.8125rem;
+  color: var(--usystem-text-muted);
+}
+
+.USystemGradeScoreCell {
+  width: 72px;
+}
+
+.USystemGradeStatusCell {
+  width: 150px;
+}
+
+/* ITSelect siempre agrega una opción vacía; aquí no es un estatus */
+.USystemGradeStatusCell option[value=''] {
+  display: none;
+}
+
+.USystemGradeInput {
+  display: block;
+  width: 60px;
+  height: 38px;
+  margin: 0 auto;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--usystem-text);
+  background-color: var(--usystem-surface-strong);
+  border: 1px solid var(--usystem-border);
+  border-radius: 8px;
+}
+
+.USystemGradeInput::placeholder {
+  color: var(--usystem-text-muted);
+  opacity: 0.6;
+}
+
+.USystemGradeInput:focus {
+  outline: 2px solid var(--usystem-mint);
+  outline-offset: 1px;
+}
+
+.USystemGradeInput[aria-invalid='true'] {
+  color: #b91c1c;
+  background-color: #fef2f2;
+  border-color: #dc2626;
+}
+
+.USystemGradeInput:disabled {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.USystemGradeFinal {
+  font-weight: 700;
+}
+
+/* Siempre a la vista: en grupos grandes el botón de guardar quedaba hasta abajo */
+.USystemGradeBar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background-color: var(--usystem-surface-strong);
+  border: 1px solid var(--usystem-border);
+  border-radius: 12px;
+  box-shadow: 0 -4px 16px rgba(31, 44, 69, 0.08);
+}
+
+.USystemGradeBar > div {
+  display: flex;
+  gap: 0.5rem;
 }

@@ -4,7 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { AppButton, DataTable, RowActionButton, SearchBox } from '../components';
 import { FilterBar } from './FilterBar';
 import type { DataTableColumn } from '../components';
-import type { CrudConfig, CrudRow } from './CrudTypes';
+import { useCatalogOptions } from '../catalogs/useCatalogOptions';
+import type { CrudColumn, CrudConfig, CrudRow } from './CrudTypes';
 import { useCrudListViewModel } from './useCrudListViewModel';
 
 export interface CrudListPageProps<TRow extends CrudRow, TRequest> {
@@ -19,16 +20,29 @@ export function CrudListPage<TRow extends CrudRow, TRequest>({
   const Translation = useTranslation();
   const Navigator = useNavigate();
 
+  const Catalogs = useCatalogOptions(Config.Columns.flatMap((Column) => Column.CatalogKey ?? []));
+
+  const ResolveRender = (Column: CrudColumn<TRow>): CrudColumn<TRow>['Render'] => {
+    const CatalogKey = Column.CatalogKey;
+    if (CatalogKey === undefined) {
+      return Column.Render;
+    }
+    return (Row) => {
+      const Id = String(Row[Column.Field as keyof TRow]);
+      return Catalogs[CatalogKey].find((Option) => Option.value === Id)?.label ?? '—';
+    };
+  };
+
   const Columns: DataTableColumn<TRow>[] = Config.Columns.map((Column) => ({
     Field: Column.Field,
     Header: Translation.t(Column.HeaderKey),
     Type: Column.Type,
-    Render: Column.Render,
+    Render: ResolveRender(Column),
   }));
 
   if (ViewModel.CanEdit || ViewModel.CanDelete || Config.RowActions !== undefined) {
     Columns.push({
-      Field: 'Id',
+      Field: 'Actions',
       Header: Translation.t('Common.Actions'),
       Type: 'actions',
       Align: 'right',

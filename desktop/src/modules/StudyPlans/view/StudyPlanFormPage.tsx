@@ -10,7 +10,7 @@ import {
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
-import { AppButton, FormField } from '../../../shared/components';
+import { AppButton, DateInput, FormField } from '../../../shared/components';
 import { useStudyPlanFormViewModel } from '../viewmodel/useStudyPlanFormViewModel';
 
 // Plan de estudios: datos, malla por cuatrimestre y seriación.
@@ -124,26 +124,24 @@ export function StudyPlanFormPage() {
               IsRequired
               ErrorMessage={ViewModel.Errors.StartDate}
             >
-              <ITInput
-                name="StartDate"
-                placeholder="YYYY-MM-DD"
-                value={ViewModel.Form.StartDate}
-                onChange={(Event: React.ChangeEvent<HTMLInputElement>) => {
-                  ViewModel.SetField('StartDate', Event.target.value);
+              <DateInput
+                Name="StartDate"
+                Value={ViewModel.Form.StartDate}
+                OnChange={(Value) => {
+                  ViewModel.SetField('StartDate', Value);
                 }}
-                disabled={ViewModel.IsSubmitting}
+                IsDisabled={ViewModel.IsSubmitting}
               />
             </FormField>
 
             <FormField Label={Translation.t('StudyPlans.Columns.EndDate')} HtmlFor="EndDate">
-              <ITInput
-                name="EndDate"
-                placeholder="YYYY-MM-DD"
-                value={ViewModel.Form.EndDate}
-                onChange={(Event: React.ChangeEvent<HTMLInputElement>) => {
-                  ViewModel.SetField('EndDate', Event.target.value);
+              <DateInput
+                Name="EndDate"
+                Value={ViewModel.Form.EndDate}
+                OnChange={(Value) => {
+                  ViewModel.SetField('EndDate', Value);
                 }}
-                disabled={ViewModel.IsSubmitting}
+                IsDisabled={ViewModel.IsSubmitting}
               />
             </FormField>
 

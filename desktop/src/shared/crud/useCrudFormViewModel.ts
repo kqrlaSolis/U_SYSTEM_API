@@ -66,6 +66,9 @@ export function useCrudFormViewModel<TRow extends CrudRow, TRequest>(
         ValidationErrors[Field.Name] = I18next.t('Validation.Required');
       }
     }
+    for (const [Name, MessageKey] of Object.entries(Config.Validate?.(Values) ?? {})) {
+      ValidationErrors[Name] ??= I18next.t(MessageKey);
+    }
 
     SetErrors(ValidationErrors);
     if (Object.keys(ValidationErrors).length > 0) {

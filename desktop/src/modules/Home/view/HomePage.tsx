@@ -71,7 +71,7 @@ export function HomePage() {
             ) : (
               <div className="USystemKpis">
                 {ViewModel.IsLoadingSummary
-                  ? [0, 1, 2, 3].map((Item) => (
+                  ? [0, 1].map((Item) => (
                       <ITSkeleton key={Item} variant="rectangular" height={116} className="USystemKpiSkeleton" />
                     ))
                   : ViewModel.Indicators.map((Indicator) => (

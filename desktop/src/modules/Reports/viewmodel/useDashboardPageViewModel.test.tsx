@@ -1,6 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AuthUser } from '../../../shared/auth/AuthResponse';
+import '../../../shared/i18n/Config';
 import type { Dashboard } from '../model/Dashboard';
 import { useDashboardPageViewModel } from './useDashboardPageViewModel';
 
@@ -61,7 +62,11 @@ describe('useDashboardPageViewModel', () => {
     expect(Result.current.Finance?.Average).toContain('3,000.00');
     expect(Result.current.Finance?.Path).toBe('/charges');
     expect(Result.current.Procedures?.Path).toBeNull();
+    // Pagos y trámites están ocultos del menú: sus tarjetas no se muestran
+    expect(Result.current.ShowFinance).toBe(false);
+    expect(Result.current.ShowProcedures).toBe(false);
     expect(Result.current.Academic.map((Kpi) => Kpi.Path)).toEqual([null, null, null, null]);
+    expect(Result.current.Academic[3].Hint).toBe('1200 vigentes en todos los periodos');
     expect(Result.current.Term?.Progress?.DaysLeft).toBe(33);
     expect(Result.current.LastUpdated).not.toBeNull();
   });

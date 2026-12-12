@@ -1,3 +1,5 @@
+import { ParseLocalDate } from '../../../shared/utils/LocalDate';
+
 // Avance del periodo en curso a partir de sus fechas (AAAA-MM-DD), sin depender de la zona horaria.
 export interface TermProgress {
   Percent: number;
@@ -8,20 +10,6 @@ export interface TermProgress {
 }
 
 const MillisecondsPerDay = 24 * 60 * 60 * 1000;
-
-// "2026-09-01" con new Date() se lee en UTC y en México se ve como el día anterior
-export function ParseLocalDate(Value: string | null): Date | null {
-  if (Value === null || Value.length < 10) {
-    return null;
-  }
-
-  const [Year, Month, Day] = Value.slice(0, 10).split('-').map(Number);
-  if (!Year || !Month || !Day) {
-    return null;
-  }
-
-  return new Date(Year, Month - 1, Day);
-}
 
 function StartOfDay(Value: Date): Date {
   return new Date(Value.getFullYear(), Value.getMonth(), Value.getDate());

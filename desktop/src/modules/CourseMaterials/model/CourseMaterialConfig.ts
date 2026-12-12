@@ -65,7 +65,7 @@ export const CourseMaterialConfig: CrudConfig<CourseMaterial, CourseMaterialRequ
 
   ToForm: (Row: CourseMaterial) => ({
     SubjectId: String(Row.SubjectId),
-    AcademicTermId: Row.AcademicTermId === null ? '' : String(Row.AcademicTermId),
+    AcademicTermId: String(Row.AcademicTermId ?? ''),
     Type: Row.Type,
     Title: Row.Title,
     Description: Row.Description ?? '',

@@ -1,7 +1,10 @@
 ﻿import { CrudFormPage } from '../../../shared/crud';
 import { ClassGroupConfig } from '../model/ClassGroupConfig';
+import { ScheduleEditor } from './ScheduleEditor';
 
-// Alta y edición de grupos con horarios ("1 08:00-10:00; 3 08:00-10:00").
+const FieldEditors = { Schedules: ScheduleEditor };
+
+// Alta y edición de grupos con sus horarios.
 export function ClassGroupFormPage() {
-  return <CrudFormPage Config={ClassGroupConfig} />;
+  return <CrudFormPage Config={ClassGroupConfig} FieldEditors={FieldEditors} />;
 }

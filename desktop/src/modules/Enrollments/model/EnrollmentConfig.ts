@@ -1,8 +1,9 @@
 import type { CrudConfig } from '../../../shared/crud';
+import I18next from '../../../shared/i18n/Config';
 import type { Enrollment, EnrollmentRequest } from './Enrollment';
 import { EnrollmentsService } from './EnrollmentsService';
 
-// Inscripción de primer ingreso: selectores de alumno, periodo, carrera y grupos abiertos.
+// Inscripción de primer ingreso: buscador de alumno (trae su carrera y su plan), periodo y grupos abiertos.
 export const EnrollmentConfig: CrudConfig<Enrollment, EnrollmentRequest> = {
   Route: '/enrollments',
   TitleKey: 'Enrollments.Title',
@@ -18,28 +19,32 @@ export const EnrollmentConfig: CrudConfig<Enrollment, EnrollmentRequest> = {
 
   Columns: [
     { Field: 'Id', HeaderKey: 'Enrollments.Columns.Id' },
-    { Field: 'StudentId', HeaderKey: 'Enrollments.Columns.Student', Type: 'number' },
-    { Field: 'AcademicTermId', HeaderKey: 'Enrollments.Columns.Term', Type: 'number' },
-    { Field: 'CareerId', HeaderKey: 'Enrollments.Columns.Career', Type: 'number' },
-    { Field: 'Type', HeaderKey: 'Enrollments.Columns.Type' },
-    { Field: 'Status', HeaderKey: 'Enrollments.Columns.Status' },
+    { Field: 'StudentId', HeaderKey: 'Enrollments.Columns.Student', CatalogKey: 'Students' },
+    { Field: 'AcademicTermId', HeaderKey: 'Enrollments.Columns.Term', CatalogKey: 'Terms' },
+    { Field: 'CareerId', HeaderKey: 'Enrollments.Columns.Career', CatalogKey: 'Careers' },
+    {
+      Field: 'Type',
+      HeaderKey: 'Enrollments.Columns.Type',
+      Render: (Row) => I18next.t(`Enrollments.Types.${Row.Type}`, { defaultValue: Row.Type }),
+    },
+    {
+      Field: 'Status',
+      HeaderKey: 'Enrollments.Columns.Status',
+      Render: (Row) => I18next.t(`Enrollments.Statuses.${Row.Status}`, { defaultValue: Row.Status }),
+    },
+  ],
+
+  Filters: [
+    { Field: 'Status', LabelKey: 'Enrollments.Columns.Status', OptionsKey: 'EnrollmentStatuses' },
   ],
 
   Fields: [
     {
       Name: 'StudentId',
       LabelKey: 'Enrollments.Fields.Student',
-      Type: 'select',
+      Type: 'searchselect',
       CatalogKey: 'Students',
       PlaceholderKey: 'Enrollments.Placeholders.Student',
-      Required: true,
-    },
-    {
-      Name: 'AcademicTermId',
-      LabelKey: 'Enrollments.Fields.Term',
-      Type: 'select',
-      CatalogKey: 'Terms',
-      PlaceholderKey: 'Enrollments.Placeholders.Term',
       Required: true,
     },
     {
@@ -47,7 +52,25 @@ export const EnrollmentConfig: CrudConfig<Enrollment, EnrollmentRequest> = {
       LabelKey: 'Enrollments.Fields.Career',
       Type: 'select',
       CatalogKey: 'Careers',
-      PlaceholderKey: 'Enrollments.Placeholders.Career',
+      StudentKey: 'careerId',
+      PlaceholderKey: 'Enrollments.Placeholders.FromStudent',
+      Required: true,
+    },
+    {
+      // Informativo: el plan pertenece al alumno y no se envía en la inscripción
+      Name: 'StudyPlanId',
+      LabelKey: 'Enrollments.Fields.StudyPlan',
+      Type: 'select',
+      CatalogKey: 'Plans',
+      StudentKey: 'studyPlanId',
+      PlaceholderKey: 'Enrollments.Placeholders.FromStudent',
+    },
+    {
+      Name: 'AcademicTermId',
+      LabelKey: 'Enrollments.Fields.Term',
+      Type: 'select',
+      CatalogKey: 'Terms',
+      PlaceholderKey: 'Enrollments.Placeholders.Term',
       Required: true,
     },
     {
@@ -65,11 +88,13 @@ export const EnrollmentConfig: CrudConfig<Enrollment, EnrollmentRequest> = {
     StudentId: '',
     AcademicTermId: '',
     CareerId: '',
+    StudyPlanId: '',
     ClassGroupIds: '',
     Notes: '',
   },
 
-  List: (Page, PageSize, Search) => EnrollmentsService.GetPaged(Page, PageSize, Search),
+  List: (Page, PageSize, Search, Filters) =>
+    EnrollmentsService.GetPaged(Page, PageSize, Search, Filters),
   Load: (Id) => EnrollmentsService.GetById(Id),
   Create: (Request) => EnrollmentsService.Create(Request),
 

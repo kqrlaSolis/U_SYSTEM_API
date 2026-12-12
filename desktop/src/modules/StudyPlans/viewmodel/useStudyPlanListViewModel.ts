@@ -4,6 +4,7 @@ import I18next from '../../../shared/i18n/Config';
 import { Toast } from '../../../shared/notifications/Toast';
 import type { StudyPlan } from '../model/StudyPlan';
 import { StudyPlansService } from '../model/StudyPlansService';
+import { NotifyPlanSaved } from './NotifyPlanSaved';
 
 const DefaultPageSize = 20;
 
@@ -43,8 +44,8 @@ export function useStudyPlanListViewModel() {
       SetBusyId(Row.Id);
 
       try {
-        await StudyPlansService.SetCurrent(Row.Id);
-        Toast.Success(I18next.t('StudyPlans.Saved'));
+        const Updated = await StudyPlansService.SetCurrent(Row.Id);
+        NotifyPlanSaved(Updated, 'StudyPlans.CurrentIncomplete');
         await Load();
       } catch (CaughtError) {
         Toast.FromError(CaughtError);

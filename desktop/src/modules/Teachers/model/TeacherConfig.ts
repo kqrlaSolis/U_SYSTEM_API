@@ -34,6 +34,15 @@ export const TeacherConfig: CrudConfig<Teacher, TeacherRequest> = {
     { Name: 'Email', LabelKey: 'Teachers.Columns.Email', Type: 'email', Required: true },
     { Name: 'Phone', LabelKey: 'Teachers.Columns.Phone' },
     { Name: 'Specialty', LabelKey: 'Teachers.Columns.Specialty' },
+    {
+      Name: 'UserId',
+      LabelKey: 'Teachers.Fields.User',
+      Type: 'searchselect',
+      CatalogKey: 'TeacherUsers',
+      PlaceholderKey: 'Teachers.UserPlaceholder',
+      HelpKey: 'Teachers.UserHelp',
+      Permission: 'Users.View',
+    },
     { Name: 'IsActive', LabelKey: 'Teachers.Columns.IsActive', Type: 'switch' },
   ],
 
@@ -45,6 +54,7 @@ export const TeacherConfig: CrudConfig<Teacher, TeacherRequest> = {
     Email: '',
     Phone: '',
     Specialty: '',
+    UserId: '',
     IsActive: 'true',
   },
 
@@ -62,6 +72,7 @@ export const TeacherConfig: CrudConfig<Teacher, TeacherRequest> = {
     Email: Row.Email,
     Phone: Row.Phone ?? '',
     Specialty: Row.Specialty ?? '',
+    UserId: String(Row.UserId ?? ''),
     IsActive: Row.IsActive ? 'true' : 'false',
   }),
 
@@ -73,7 +84,7 @@ export const TeacherConfig: CrudConfig<Teacher, TeacherRequest> = {
     Email: Values.Email.trim(),
     Phone: Values.Phone.trim() === '' ? null : Values.Phone.trim(),
     Specialty: Values.Specialty.trim() === '' ? null : Values.Specialty.trim(),
-    UserId: null,
+    UserId: Values.UserId === '' ? null : Number(Values.UserId),
     IsActive: Values.IsActive === 'true',
   }),
 };

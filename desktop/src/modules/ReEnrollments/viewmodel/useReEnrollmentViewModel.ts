@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react';
 import { usePermissions } from '../../../shared/auth/usePermissions';
+import { useCatalogOptions } from '../../../shared/catalogs/useCatalogOptions';
 import { HttpClient } from '../../../shared/http/HttpClient';
 import I18next from '../../../shared/i18n/Config';
 import { Toast } from '../../../shared/notifications/Toast';
-import { TrackingService } from '../../Tracking/model/TrackingService';
 
 export interface EligibleSubject {
   SubjectId: number;
@@ -29,15 +29,30 @@ const ProposalPath = (StudentId: number) => `/api/v1/students/${StudentId}/re-en
 // ViewModel de reinscripción: propone materias elegibles y crea la reinscripción.
 export function useReEnrollmentViewModel() {
   const Permissions = usePermissions();
-  const [StudentId, SetStudentId] = useState('1');
+  const [StudentId, SetStudentId] = useState('');
   const [Proposal, SetProposal] = useState<ReEnrollmentProposal | null>(null);
   const [TermId, SetTermId] = useState('');
-  const [GroupIds, SetGroupIds] = useState('');
+  const [GroupIds, SetGroupIds] = useState<string[]>([]);
   const [IsLoading, SetIsLoading] = useState(false);
+  const Catalogs = useCatalogOptions(['Students', 'Terms', 'OpenGroups']);
+  const CareerId = Catalogs.Students.find((Student) => Student.value === StudentId)?.careerId;
+
+  // Al cambiar de alumno la propuesta y los grupos del anterior ya no aplican
+  const SelectStudent = useCallback((NextId: string) => {
+    SetStudentId(NextId);
+    SetProposal(null);
+    SetGroupIds([]);
+  }, []);
+
+  const SelectTerm = useCallback((NextId: string) => {
+    SetTermId(NextId);
+    SetGroupIds([]);
+  }, []);
 
   const Propose = useCallback(async () => {
     const ParsedId = Number(StudentId);
     if (!Number.isFinite(ParsedId) || ParsedId <= 0) {
+      Toast.Error(I18next.t('Tracking.InvalidStudent'));
       return;
     }
 
@@ -56,12 +71,8 @@ export function useReEnrollmentViewModel() {
   const Create = useCallback(async () => {
     const ParsedId = Number(StudentId);
     const ParsedTerm = Number(TermId);
-    const GroupList = GroupIds
-      .split(',')
-      .map((Item) => Number(Item.trim()))
-      .filter((Item) => Number.isFinite(Item) && Item > 0);
 
-    if (Proposal === null || !Number.isFinite(ParsedTerm) || ParsedTerm <= 0 || GroupList.length === 0) {
+    if (Proposal === null || CareerId === undefined || ParsedTerm <= 0 || GroupIds.length === 0) {
       Toast.Error(I18next.t('ReEnrollments.MissingData'));
       return;
     }
@@ -72,28 +83,33 @@ export function useReEnrollmentViewModel() {
       await HttpClient.Post<unknown>(ProposalPath(ParsedId), {
         StudentId: ParsedId,
         AcademicTermId: ParsedTerm,
-        CareerId: 1,
+        CareerId: Number(CareerId),
         Notes: 'Reinscripción',
-        ClassGroupIds: GroupList,
+        ClassGroupIds: GroupIds.map(Number),
       });
       Toast.Success(I18next.t('ReEnrollments.Created'));
-      await TrackingService.GetProgress(ParsedId);
+      SetTermId('');
+      SetGroupIds([]);
     } catch (CaughtError) {
       Toast.FromError(CaughtError);
     } finally {
       SetIsLoading(false);
     }
-  }, [GroupIds, Proposal, StudentId, TermId]);
+  }, [CareerId, GroupIds, Proposal, StudentId, TermId]);
 
   return {
     CanCreate: Permissions.Can('ReEnrollments.Create'),
+    Students: Catalogs.Students,
+    Terms: Catalogs.Terms,
+    // Solo grupos abiertos y con cupo del periodo elegido
+    Groups: Catalogs.OpenGroups.filter((Group) => Group.academicTermId === TermId),
     StudentId,
     Proposal,
     TermId,
     GroupIds,
     IsLoading,
-    SetStudentId,
-    SetTermId,
+    SelectStudent,
+    SelectTerm,
     SetGroupIds,
     Propose,
     Create,

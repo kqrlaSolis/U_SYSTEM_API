@@ -2,10 +2,10 @@ import { ITBadget, ITCard, ITInput, ITPage, ITStack } from '@axzydev/axzy_ui_sys
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
-import { AppButton, FormField } from '../../../shared/components';
+import { AppButton, DateInput, FormField } from '../../../shared/components';
 import { useAcademicTermFormViewModel } from '../viewmodel/useAcademicTermFormViewModel';
 
-// Alta y edición del calendario de un cuatrimestre (fechas en formato YYYY-MM-DD).
+// Alta y edición del calendario de un cuatrimestre.
 export function AcademicTermFormPage() {
   const Params = useParams<{ Id?: string }>();
   const ParsedId = Params.Id === undefined ? Number.NaN : Number(Params.Id);
@@ -26,14 +26,13 @@ export function AcademicTermFormPage() {
       IsRequired
       ErrorMessage={ViewModel.Errors[Field]}
     >
-      <ITInput
-        name={Field}
-        placeholder="YYYY-MM-DD"
-        value={ViewModel.Values[Field] ?? ''}
-        onChange={(Event: React.ChangeEvent<HTMLInputElement>) => {
-          ViewModel.SetValue(Field, Event.target.value);
+      <DateInput
+        Name={Field}
+        Value={ViewModel.Values[Field] ?? ''}
+        OnChange={(Value) => {
+          ViewModel.SetValue(Field, Value);
         }}
-        disabled={ViewModel.IsSubmitting}
+        IsDisabled={ViewModel.IsSubmitting}
       />
     </FormField>
   );

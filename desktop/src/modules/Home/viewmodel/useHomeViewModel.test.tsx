@@ -1,6 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AuthUser } from '../../../shared/auth/AuthResponse';
+import '../../../shared/i18n/Config';
 import type { Dashboard } from '../../Reports/model/Dashboard';
 import { useHomeViewModel } from './useHomeViewModel';
 
@@ -68,14 +69,16 @@ describe('useHomeViewModel', () => {
 
     const { result: Result } = renderHook(() => useHomeViewModel(new Date(2026, 10, 7)));
 
-    await waitFor(() => expect(Result.current.Indicators).toHaveLength(4));
+    await waitFor(() => expect(Result.current.Indicators).toHaveLength(2));
 
     const ById = Object.fromEntries(Result.current.Indicators.map((Indicator) => [Indicator.Id, Indicator]));
     expect(ById.students.Path).toBe('/students');
-    expect(ById.charges.Path).toBe('/charges');
-    // Sin permiso de grupos ni trámites el indicador se ve pero no navega
+    // Sin permiso de grupos el indicador se ve pero no navega
     expect(ById.groups.Path).toBeNull();
-    expect(ById.procedures.Path).toBeNull();
+    expect(ById.groups.Hint).toBe('35 docentes activos');
+    // Pagos y trámites están ocultos del menú: tampoco salen sus indicadores
+    expect(ById.charges).toBeUndefined();
+    expect(ById.procedures).toBeUndefined();
 
     expect(Result.current.Term?.Code).toBe('2026-3');
     expect(Result.current.Term?.Progress?.DaysLeft).toBe(33);

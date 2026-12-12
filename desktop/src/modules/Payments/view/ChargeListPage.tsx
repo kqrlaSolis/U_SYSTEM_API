@@ -1,7 +1,7 @@
 import { ITCard, ITInput, ITPage, ITStack } from '@axzydev/axzy_ui_system';
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppButton, DataTable, RowActionButton } from '../../../shared/components';
+import { AppButton, DataTable, DateInput, RowActionButton } from '../../../shared/components';
 import type { DataTableColumn } from '../../../shared/components';
 import type { Charge } from '../model/PaymentConcept';
 import { useChargeListViewModel } from '../viewmodel/useChargeListViewModel';
@@ -112,13 +112,11 @@ export function ChargeListPage() {
                   ViewModel.SetSurcharge(Event.target.value);
                 }}
               />
-              <ITInput
-                name="ChargeDueDate"
-                placeholder="YYYY-MM-DD"
-                value={ViewModel.DueDate}
-                onChange={(Event: React.ChangeEvent<HTMLInputElement>) => {
-                  ViewModel.SetDueDate(Event.target.value);
-                }}
+              <DateInput
+                Name="ChargeDueDate"
+                Label={Translation.t('Payments.Columns.DueDate')}
+                Value={ViewModel.DueDate}
+                OnChange={ViewModel.SetDueDate}
               />
               <AppButton
                 Label={Translation.t('Payments.RegisterCharge')}

@@ -47,7 +47,7 @@ export const ProcedureTypeConfig: CrudConfig<ProcedureType, ProcedureTypeRequest
   ToForm: (Row: ProcedureType) => ({
     Code: Row.Code,
     Name: Row.Name,
-    PaymentConceptId: Row.PaymentConceptId === null ? '' : String(Row.PaymentConceptId),
+    PaymentConceptId: String(Row.PaymentConceptId ?? ''),
     IsActive: Row.IsActive ? 'true' : 'false',
   }),
 

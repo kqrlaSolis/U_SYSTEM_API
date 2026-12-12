@@ -1,7 +1,7 @@
 import { ITCard, ITInput, ITPage, ITStack, ITText } from '@axzydev/axzy_ui_system';
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppButton, DataTable } from '../../../shared/components';
+import { AppButton, DataTable, DateInput } from '../../../shared/components';
 import type { DataTableColumn } from '../../../shared/components';
 import type { AuditLog } from '../model/AuditLog';
 import { useAuditLogListViewModel } from '../viewmodel/useAuditLogListViewModel';
@@ -50,20 +50,20 @@ export function AuditLogListPage() {
               ViewModel.SetFilter('Action', Event.target.value);
             }}
           />
-          <ITInput
-            name="FilterFrom"
-            placeholder={Translation.t('AuditLogs.Filters.From')}
-            value={ViewModel.Filters.From}
-            onChange={(Event: React.ChangeEvent<HTMLInputElement>) => {
-              ViewModel.SetFilter('From', Event.target.value);
+          <DateInput
+            Name="FilterFrom"
+            Label={Translation.t('AuditLogs.Filters.From')}
+            Value={ViewModel.Filters.From}
+            OnChange={(Value) => {
+              ViewModel.SetFilter('From', Value);
             }}
           />
-          <ITInput
-            name="FilterTo"
-            placeholder={Translation.t('AuditLogs.Filters.To')}
-            value={ViewModel.Filters.To}
-            onChange={(Event: React.ChangeEvent<HTMLInputElement>) => {
-              ViewModel.SetFilter('To', Event.target.value);
+          <DateInput
+            Name="FilterTo"
+            Label={Translation.t('AuditLogs.Filters.To')}
+            Value={ViewModel.Filters.To}
+            OnChange={(Value) => {
+              ViewModel.SetFilter('To', Value);
             }}
           />
           <AppButton Label={Translation.t('Common.Search')} OnClick={ViewModel.ApplyFilters} />

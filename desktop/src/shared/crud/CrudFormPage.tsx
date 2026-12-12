@@ -6,22 +6,36 @@ import {
   ITSlideToggle,
   ITStack,
 } from '@axzydev/axzy_ui_system';
-import type { ITInputProps } from '@axzydev/axzy_ui_system';
 import type React from 'react';
+import type { ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
-import { AppButton, FormField } from '../components';
+import { AppButton, DateInput, FormField, SearchSelect } from '../components';
+import { usePermissions } from '../auth/usePermissions';
 import { useCatalogOptions } from '../catalogs/useCatalogOptions';
-import type { CrudConfig, CrudField, CrudOption, CrudRow } from './CrudTypes';
+import type {
+  CrudCatalogKey,
+  CrudConfig,
+  CrudField,
+  CrudFieldEditorProps,
+  CrudOption,
+  CrudRow,
+} from './CrudTypes';
 import { useCrudFormViewModel } from './useCrudFormViewModel';
+
+// Catálogo completo del que sale cada subconjunto, para encontrar el valor ya guardado
+const FullCatalog: Partial<Record<CrudCatalogKey, CrudCatalogKey>> = { CurrentTerms: 'Terms' };
 
 export interface CrudFormPageProps<TRow extends CrudRow, TRequest> {
   Config: CrudConfig<TRow, TRequest>;
+  // Editores propios del módulo, por nombre de campo, para datos que no caben en un input
+  FieldEditors?: Record<string, ComponentType<CrudFieldEditorProps>>;
 }
 
 // Pantalla de alta/edición genérica: un ITPage con los campos declarados en la config.
 export function CrudFormPage<TRow extends CrudRow, TRequest>({
   Config,
+  FieldEditors,
 }: CrudFormPageProps<TRow, TRequest>) {
   const Params = useParams<{ Id?: string }>();
   const ParsedId = Params.Id === undefined ? Number.NaN : Number(Params.Id);
@@ -29,8 +43,31 @@ export function CrudFormPage<TRow extends CrudRow, TRequest>({
   const ViewModel = useCrudFormViewModel(Config, Id);
   const Translation = useTranslation();
   const Navigator = useNavigate();
-  const HasCatalogFields = Config.Fields.some((Field) => Field.CatalogKey !== undefined);
-  const Catalogs = useCatalogOptions(HasCatalogFields);
+  const Permissions = usePermissions();
+  const VisibleFields = Config.Fields.filter(
+    (Field) => Field.Permission === undefined || Permissions.Can(Field.Permission),
+  );
+  const Catalogs = useCatalogOptions(
+    VisibleFields.flatMap((Field) => {
+      if (Field.CatalogKey === undefined) {
+        return [];
+      }
+      return [Field.CatalogKey, FullCatalog[Field.CatalogKey] ?? Field.CatalogKey];
+    }),
+  );
+
+  const StudentField = Config.Fields.find((Field) => Field.CatalogKey === 'Students');
+  const FindStudent = (StudentId: string): CrudOption | undefined =>
+    Catalogs.Students.find((Option) => Option.value === StudentId);
+
+  // Los datos del alumno que no se guardan en el registro (su plan) se leen del catálogo
+  const ResolveFieldValue = (Field: CrudField): string => {
+    const Value = ViewModel.Values[Field.Name] ?? '';
+    if (Value.length > 0 || Field.StudentKey === undefined || StudentField === undefined) {
+      return Value;
+    }
+    return FindStudent(ViewModel.Values[StudentField.Name] ?? '')?.[Field.StudentKey] ?? '';
+  };
 
   const ResolveFieldOptions = (Field: CrudField): CrudOption[] => {
     if (Field.CatalogKey !== undefined) {
@@ -48,10 +85,13 @@ export function CrudFormPage<TRow extends CrudRow, TRequest>({
         Items = Items.filter((Option) => Option.careerId === SelectedCareerId);
       }
 
+      // Lo inactivo (materias, docentes) no se ofrece
+      Items = Items.filter((Option) => Option.isActive !== 'false');
+
       // Al editar, conserva el valor actual aunque ya no esté en el subconjunto (p. ej. periodo no corriente).
-      const SelectedValue = ViewModel.Values[Field.Name] ?? '';
+      const SelectedValue = ResolveFieldValue(Field);
       if (SelectedValue.length > 0 && !Items.some((Option) => Option.value === SelectedValue)) {
-        const Current = Catalogs[Field.CatalogKey === 'CurrentTerms' ? 'Terms' : Field.CatalogKey].find(
+        const Current = Catalogs[FullCatalog[Field.CatalogKey] ?? Field.CatalogKey].find(
           (Option) => Option.value === SelectedValue,
         );
         if (Current !== undefined) {
@@ -71,10 +111,12 @@ export function CrudFormPage<TRow extends CrudRow, TRequest>({
   const HandleSelectChange = (Field: CrudField, NextValue: string) => {
     ViewModel.SetValue(Field.Name, NextValue);
 
-    if (Field.CatalogKey === 'Students' && 'CareerId' in ViewModel.Values) {
-      const MatchedStudent = Catalogs.Students.find((Option) => Option.value === NextValue);
-      if (MatchedStudent?.careerId !== undefined && MatchedStudent.careerId.length > 0) {
-        ViewModel.SetValue('CareerId', MatchedStudent.careerId);
+    if (Field.CatalogKey === 'Students') {
+      const MatchedStudent = FindStudent(NextValue);
+      for (const Derived of Config.Fields) {
+        if (Derived.StudentKey !== undefined) {
+          ViewModel.SetValue(Derived.Name, MatchedStudent?.[Derived.StudentKey] ?? '');
+        }
       }
     }
 
@@ -96,6 +138,16 @@ export function CrudFormPage<TRow extends CrudRow, TRequest>({
       .split(',')
       .map((Item) => Item.trim())
       .filter((Item) => Item.length > 0);
+
+  const RenderFieldEditor = (Field: CrudField, Editor: ComponentType<CrudFieldEditorProps>) => (
+    <Editor
+      Value={ViewModel.Values[Field.Name] ?? ''}
+      OnChange={(Value) => {
+        ViewModel.SetValue(Field.Name, Value);
+      }}
+      IsDisabled={ViewModel.IsSubmitting}
+    />
+  );
 
   const HandleSubmit = (Event: React.FormEvent<HTMLFormElement>) => {
     Event.preventDefault();
@@ -121,15 +173,18 @@ export function CrudFormPage<TRow extends CrudRow, TRequest>({
       }
     >
       <form className="USystemStackForm" onSubmit={HandleSubmit} noValidate>
-        {Config.Fields.map((Field) => (
+        {VisibleFields.map((Field) => (
           <FormField
             key={Field.Name}
             Label={Translation.t(Field.LabelKey)}
             HtmlFor={Field.Name}
             IsRequired={Field.Required}
             ErrorMessage={ViewModel.Errors[Field.Name]}
+            HelpText={Field.HelpKey !== undefined ? Translation.t(Field.HelpKey) : undefined}
           >
-            {Field.Type === 'switch' ? (
+            {FieldEditors?.[Field.Name] !== undefined ? (
+              RenderFieldEditor(Field, FieldEditors[Field.Name])
+            ) : Field.Type === 'switch' ? (
               <ITSlideToggle
                 isOn={ViewModel.Values[Field.Name] === 'true'}
                 onToggle={(Checked: boolean) => {
@@ -153,11 +208,26 @@ export function CrudFormPage<TRow extends CrudRow, TRequest>({
                 }}
                 disabled={ViewModel.IsSubmitting}
               />
+            ) : Field.Type === 'searchselect' ? (
+              <SearchSelect
+                Name={Field.Name}
+                Options={ResolveFieldOptions(Field)}
+                Value={ViewModel.Values[Field.Name] ?? ''}
+                Placeholder={
+                  Field.PlaceholderKey !== undefined
+                    ? Translation.t(Field.PlaceholderKey)
+                    : undefined
+                }
+                OnChange={(Value) => {
+                  HandleSelectChange(Field, Value);
+                }}
+                IsDisabled={ViewModel.IsSubmitting}
+              />
             ) : Field.Type === 'select' ? (
               <ITSelect
                 name={Field.Name}
                 options={ResolveFieldOptions(Field)}
-                value={ViewModel.Values[Field.Name] ?? ''}
+                value={ResolveFieldValue(Field)}
                 placeholder={
                   Field.PlaceholderKey !== undefined
                     ? Translation.t(Field.PlaceholderKey)
@@ -166,14 +236,21 @@ export function CrudFormPage<TRow extends CrudRow, TRequest>({
                 onChange={(Event: React.ChangeEvent<HTMLSelectElement>) => {
                   HandleSelectChange(Field, Event.target.value);
                 }}
-                disabled={ViewModel.IsSubmitting}
+                disabled={ViewModel.IsSubmitting || Field.StudentKey !== undefined}
+              />
+            ) : Field.Type === 'date' ? (
+              <DateInput
+                Name={Field.Name}
+                Value={ViewModel.Values[Field.Name] ?? ''}
+                OnChange={(Value) => {
+                  ViewModel.SetValue(Field.Name, Value);
+                }}
+                IsDisabled={ViewModel.IsSubmitting}
               />
             ) : (
               <ITInput
                 name={Field.Name}
-                // ITInput pasa el tipo tal cual al <input>, pero sus tipos no declaran 'date'.
-                // No se usa ITDatePicker: al salir con una fecha inválida la reemplaza por la de hoy.
-                type={(Field.Type ?? 'text') as ITInputProps['type']}
+                type={Field.Type ?? 'text'}
                 value={ViewModel.Values[Field.Name] ?? ''}
                 onChange={(Event: React.ChangeEvent<HTMLInputElement>) => {
                   ViewModel.SetValue(Field.Name, Event.target.value);

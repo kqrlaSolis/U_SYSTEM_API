@@ -9,7 +9,7 @@ export const EnrollmentsRoutes: ModuleRoutes = {
   Name: 'Enrollments',
   Menu: [
     { Id: 'enrollments', Path: '/enrollments', LabelKey: 'Nav.Enrollments', Icon: 'Enrollments', Permission: 'Enrollments.View' },
-    { Id: 'enrollment-wizard', Path: '/enrollment-wizard', LabelKey: 'Nav.EnrollmentWizard', Icon: 'Enrollments', Permission: 'Enrollments.Create' },
+    { Id: 'enrollment-wizard', Path: '/enrollment-wizard', LabelKey: 'Nav.EnrollmentWizard', Icon: 'Enrollments', Permission: 'Enrollments.Create', IsHidden: true },
   ],
   Private: (
     <>

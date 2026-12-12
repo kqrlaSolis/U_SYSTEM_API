@@ -8,7 +8,7 @@ import { ProcedureTypeListPage } from './view/ProcedureTypeListPage';
 export const ProceduresRoutes: ModuleRoutes = {
   Name: 'Procedures',
   Menu: [
-    { Id: 'procedure-types', Path: '/procedure-types', LabelKey: 'Nav.Procedures', Icon: 'Procedures', Permission: 'Procedures.View' },
+    { Id: 'procedure-types', Path: '/procedure-types', LabelKey: 'Nav.Procedures', Icon: 'Procedures', Permission: 'Procedures.View', IsHidden: true },
   ],
   Private: (
     <>

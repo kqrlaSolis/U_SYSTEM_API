@@ -1,7 +1,6 @@
-import { ITAlert, ITCard, ITInput, ITPage, ITStack, ITText } from '@axzydev/axzy_ui_system';
-import type React from 'react';
+import { ITAlert, ITCard, ITPage, ITStack, ITText } from '@axzydev/axzy_ui_system';
 import { useTranslation } from 'react-i18next';
-import { AppButton, DataTable } from '../../../shared/components';
+import { AppButton, DataTable, FormField, SearchSelect } from '../../../shared/components';
 import type { DataTableColumn } from '../../../shared/components';
 import type { TranscriptEntry } from '../model/Tracking';
 import { useTrackingViewModel } from '../viewmodel/useTrackingViewModel';
@@ -12,12 +11,21 @@ export function TrackingPage() {
   const Translation = useTranslation();
 
   const Columns: DataTableColumn<TranscriptEntry>[] = [
-    { Field: 'AcademicTermId', Header: Translation.t('Tracking.Columns.Term'), Type: 'number' },
+    {
+      Field: 'AcademicTermId',
+      Header: Translation.t('Tracking.Columns.Term'),
+      Render: (Row) =>
+        ViewModel.Terms.find((Term) => Term.value === String(Row.AcademicTermId))?.label ?? '—',
+    },
     { Field: 'ClassGroupCode', Header: Translation.t('Tracking.Columns.Group') },
     { Field: 'SubjectCode', Header: Translation.t('Tracking.Columns.Subject') },
     { Field: 'SubjectName', Header: Translation.t('Tracking.Columns.SubjectName') },
     { Field: 'FinalScore', Header: Translation.t('Tracking.Columns.FinalScore'), Type: 'number' },
-    { Field: 'Status', Header: Translation.t('Tracking.Columns.Status') },
+    {
+      Field: 'Status',
+      Header: Translation.t('Tracking.Columns.Status'),
+      Render: (Row) => Translation.t(`Grades.Statuses.${Row.Status}`, { defaultValue: Row.Status }),
+    },
   ];
 
   return (
@@ -28,15 +36,18 @@ export function TrackingPage() {
     >
       <ITStack spacing={4}>
         <div className="USystemToolbar">
-          <ITInput
-            name="TrackingStudentId"
-            type="number"
-            placeholder={Translation.t('Tracking.StudentId')}
-            value={ViewModel.StudentId}
-            onChange={(Event: React.ChangeEvent<HTMLInputElement>) => {
-              ViewModel.SetStudentId(Event.target.value);
-            }}
-          />
+          <div className="USystemToolbarField">
+            <FormField Label={Translation.t('Tracking.Student')} HtmlFor="TrackingStudentId">
+              <SearchSelect
+                Name="TrackingStudentId"
+                Options={ViewModel.Students}
+                Value={ViewModel.StudentId}
+                OnChange={ViewModel.SelectStudent}
+                Placeholder={Translation.t('Common.SearchStudent')}
+                IsDisabled={ViewModel.IsLoading}
+              />
+            </FormField>
+          </div>
           <AppButton
             Label={Translation.t('Tracking.Load')}
             IsLoading={ViewModel.IsLoading}

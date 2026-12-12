@@ -11,7 +11,7 @@ import { useEnrollmentWizardViewModel } from '../viewmodel/useEnrollmentWizardVi
 export function EnrollmentWizardPage() {
   const ViewModel = useEnrollmentWizardViewModel();
   const Translation = useTranslation();
-  const Options = useCatalogOptions();
+  const Options = useCatalogOptions(['Students', 'Terms', 'Careers', 'Groups']);
 
   const Columns: DataTableColumn<ChecklistDocument>[] = [
     { Field: 'Name', Header: Translation.t('Wizard.Document') },
@@ -40,7 +40,7 @@ export function EnrollmentWizardPage() {
             />
           )}
           {ViewModel.CanValidateDocuments &&
-            Row.StudentDocumentId !== null &&
+            (Row.StudentDocumentId ?? null) !== null &&
             Row.Status !== 'Validated' && (
             <RowActionButton
               Icon="Validate"

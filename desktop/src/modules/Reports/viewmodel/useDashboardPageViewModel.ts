@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { NavigationIconName } from '../../../app/layout/NavigationModules';
+import { IsModuleInMenu, type NavigationIconName } from '../../../app/layout/NavigationModules';
 import { usePermissions } from '../../../shared/auth/usePermissions';
 import { NormalizeLanguage } from '../../../shared/i18n/Config';
 import { FormatCurrency, FormatNumber } from '../../../shared/utils/Format';
@@ -87,7 +87,7 @@ export function useDashboardPageViewModel(Today: Date = new Date()) {
             Id: 'enrollments',
             LabelKey: 'Dashboard.TermEnrollments',
             Value: FormatCount(Data.TermEnrollments),
-            Hint: Translation.t('Dashboard.TotalEnrollmentsHint', { Count: Data.TotalEnrollments }),
+            Hint: Translation.t('Dashboard.TotalEnrollmentsHint', { count: Data.TotalEnrollments }),
             Icon: 'Enrollments',
             Path: PathIf('/enrollments', 'Enrollments.View'),
           },
@@ -142,7 +142,9 @@ export function useDashboardPageViewModel(Today: Date = new Date()) {
     HasNoTerm: Data !== null && Data.CurrentTermId === null,
     Academic,
     Coverage,
+    ShowFinance: IsModuleInMenu('payment-concepts'),
     Finance,
+    ShowProcedures: IsModuleInMenu('procedure-types'),
     Procedures,
   };
 }

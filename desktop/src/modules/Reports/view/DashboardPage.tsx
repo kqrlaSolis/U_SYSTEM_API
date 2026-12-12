@@ -93,66 +93,70 @@ export function DashboardPage() {
             )}
           </ITCard>
 
-          <ITCard title={Translation.t('Dashboard.Finance')}>
-            {ViewModel.Finance === null ? (
-              <ITSkeleton variant="text" count={3} />
-            ) : (
-              <div className="USystemDashboardMetric">
-                <span className="USystemDashboardLabel">{Translation.t('Dashboard.PendingAmount')}</span>
-                <span className="USystemDashboardFigure">{ViewModel.Finance.Amount}</span>
-                <dl className="USystemDashboardPairs">
-                  <div>
-                    <dt>{Translation.t('Dashboard.PendingCharges')}</dt>
-                    <dd>{ViewModel.Finance.Count}</dd>
-                  </div>
-                  <div>
-                    <dt>{Translation.t('Dashboard.AverageCharge')}</dt>
-                    <dd>{ViewModel.Finance.Average}</dd>
-                  </div>
-                </dl>
-                {ViewModel.Finance.Path !== null && (
-                  <AppButton
-                    Label={Translation.t('Dashboard.SeeCharges')}
-                    Variant="text"
-                    Size="sm"
-                    OnClick={() => Navigator(ViewModel.Finance?.Path as string)}
-                  />
-                )}
-              </div>
-            )}
-          </ITCard>
+          {ViewModel.ShowFinance && (
+            <ITCard title={Translation.t('Dashboard.Finance')}>
+              {ViewModel.Finance === null ? (
+                <ITSkeleton variant="text" count={3} />
+              ) : (
+                <div className="USystemDashboardMetric">
+                  <span className="USystemDashboardLabel">{Translation.t('Dashboard.PendingAmount')}</span>
+                  <span className="USystemDashboardFigure">{ViewModel.Finance.Amount}</span>
+                  <dl className="USystemDashboardPairs">
+                    <div>
+                      <dt>{Translation.t('Dashboard.PendingCharges')}</dt>
+                      <dd>{ViewModel.Finance.Count}</dd>
+                    </div>
+                    <div>
+                      <dt>{Translation.t('Dashboard.AverageCharge')}</dt>
+                      <dd>{ViewModel.Finance.Average}</dd>
+                    </div>
+                  </dl>
+                  {ViewModel.Finance.Path !== null && (
+                    <AppButton
+                      Label={Translation.t('Dashboard.SeeCharges')}
+                      Variant="text"
+                      Size="sm"
+                      OnClick={() => Navigator(ViewModel.Finance?.Path as string)}
+                    />
+                  )}
+                </div>
+              )}
+            </ITCard>
+          )}
 
-          <ITCard title={Translation.t('Dashboard.Procedures')}>
-            {ViewModel.Procedures === null ? (
-              <ITSkeleton variant="text" count={3} />
-            ) : (
-              <div className="USystemDashboardMetric">
-                <dl className="USystemDashboardPairs">
-                  <div>
-                    <dt>{Translation.t('Dashboard.Requested')}</dt>
-                    <dd className="USystemDashboardPairFigure">
-                      {ViewModel.Procedures.RequestedText}
-                      {ViewModel.Procedures.Requested > 0 && (
-                        <ITBadget label={Translation.t('Dashboard.NeedsAttention')} color="warning" size="sm" />
-                      )}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{Translation.t('Dashboard.Issued')}</dt>
-                    <dd className="USystemDashboardPairFigure">{ViewModel.Procedures.Issued}</dd>
-                  </div>
-                </dl>
-                {ViewModel.Procedures.Path !== null && (
-                  <AppButton
-                    Label={Translation.t('Dashboard.SeeProcedures')}
-                    Variant="text"
-                    Size="sm"
-                    OnClick={() => Navigator(ViewModel.Procedures?.Path as string)}
-                  />
-                )}
-              </div>
-            )}
-          </ITCard>
+          {ViewModel.ShowProcedures && (
+            <ITCard title={Translation.t('Dashboard.Procedures')}>
+              {ViewModel.Procedures === null ? (
+                <ITSkeleton variant="text" count={3} />
+              ) : (
+                <div className="USystemDashboardMetric">
+                  <dl className="USystemDashboardPairs">
+                    <div>
+                      <dt>{Translation.t('Dashboard.Requested')}</dt>
+                      <dd className="USystemDashboardPairFigure">
+                        {ViewModel.Procedures.RequestedText}
+                        {ViewModel.Procedures.Requested > 0 && (
+                          <ITBadget label={Translation.t('Dashboard.NeedsAttention')} color="warning" size="sm" />
+                        )}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{Translation.t('Dashboard.Issued')}</dt>
+                      <dd className="USystemDashboardPairFigure">{ViewModel.Procedures.Issued}</dd>
+                    </div>
+                  </dl>
+                  {ViewModel.Procedures.Path !== null && (
+                    <AppButton
+                      Label={Translation.t('Dashboard.SeeProcedures')}
+                      Variant="text"
+                      Size="sm"
+                      OnClick={() => Navigator(ViewModel.Procedures?.Path as string)}
+                    />
+                  )}
+                </div>
+              )}
+            </ITCard>
+          )}
         </div>
 
         <ITText as="p" muted>

@@ -10,8 +10,13 @@ const EnrollmentsPath = '/api/v1/enrollments';
 
 // Servicio del módulo: sin estado de UI y sin conocer React
 export const EnrollmentsService = {
-  async GetPaged(Page: number, PageSize: number, Search: string): Promise<PagedResult<Enrollment>> {
-    return HttpClient.Get<PagedResult<Enrollment>>(EnrollmentsPath, { Page, PageSize, Search });
+  async GetPaged(
+    Page: number,
+    PageSize: number,
+    Search: string,
+    Filters: Record<string, string> = {},
+  ): Promise<PagedResult<Enrollment>> {
+    return HttpClient.Get<PagedResult<Enrollment>>(EnrollmentsPath, { Page, PageSize, Search, ...Filters });
   },
 
   async GetChecklist(StudentId: number, AcademicTermId: number): Promise<EnrollmentChecklist> {

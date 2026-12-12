@@ -40,7 +40,7 @@ export function TermProgressCard({ Term, IsLoading, HasNoTerm, Wide = false }: T
                 <span>
                   {Term.Progress.HasEnded
                     ? Translation.t('Home.TermEnded')
-                    : Translation.t('Home.DaysLeft', { Count: Term.Progress.DaysLeft })}
+                    : Translation.t('Home.DaysLeft', { count: Term.Progress.DaysLeft })}
                 </span>
               </div>
             </div>

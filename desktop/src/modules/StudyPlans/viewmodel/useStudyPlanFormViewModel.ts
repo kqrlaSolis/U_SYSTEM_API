@@ -8,6 +8,7 @@ import type { Subject } from '../../Subjects/model/Subject';
 import { SubjectsService } from '../../Subjects/model/SubjectsService';
 import type { StudyPlan, StudyPlanPrerequisiteItem, StudyPlanSubjectItem } from '../model/StudyPlan';
 import { StudyPlansService } from '../model/StudyPlansService';
+import { NotifyPlanSaved } from './NotifyPlanSaved';
 
 export interface StudyPlanFormState {
   CareerId: string;
@@ -230,7 +231,7 @@ export function useStudyPlanFormViewModel(PlanId?: number) {
     try {
       const Updated = await StudyPlansService.ReplaceSubjects(PlanId, PlanSubjects);
       SetPlan(Updated);
-      Toast.Success(I18next.t('StudyPlans.Saved'));
+      NotifyPlanSaved(Updated, 'StudyPlans.SavedIncomplete');
     } catch (CaughtError) {
       Toast.FromError(CaughtError);
     } finally {
@@ -266,7 +267,7 @@ export function useStudyPlanFormViewModel(PlanId?: number) {
     try {
       const Updated = await StudyPlansService.SetCurrent(PlanId);
       SetPlan(Updated);
-      Toast.Success(I18next.t('StudyPlans.Saved'));
+      NotifyPlanSaved(Updated, 'StudyPlans.CurrentIncomplete');
     } catch (CaughtError) {
       Toast.FromError(CaughtError);
     } finally {

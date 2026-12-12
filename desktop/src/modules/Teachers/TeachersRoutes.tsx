@@ -7,7 +7,14 @@ import { TeacherListPage } from './view/TeacherListPage';
 export const TeachersRoutes: ModuleRoutes = {
   Name: 'Teachers',
   Menu: [
-    { Id: 'teachers', Path: '/teachers', LabelKey: 'Nav.Teachers', Icon: 'Teachers', Permission: 'Teachers.View' },
+    {
+      Id: 'teachers',
+      Path: '/teachers',
+      LabelKey: 'Nav.Teachers',
+      Icon: 'Teachers',
+      Permission: 'Teachers.View',
+      IsHiddenForTeachers: true,
+    },
   ],
   Private: (
     <>

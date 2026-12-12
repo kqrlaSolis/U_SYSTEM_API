@@ -2,6 +2,8 @@
 export interface Grade {
   Id: number;
   EnrollmentId: number;
+  StudentNumber: string;
+  FullName: string;
   ClassGroupId: number;
   Partial1: number | null;
   Partial2: number | null;

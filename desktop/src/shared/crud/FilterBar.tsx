@@ -2,11 +2,19 @@ import { ITSelect } from '@axzydev/axzy_ui_system';
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppButton } from '../components/AppButton';
-import type { CrudOption } from './CrudTypes';
+import type { CrudCatalogKey, CrudOption } from './CrudTypes';
 import { useCatalogOptions } from '../catalogs/useCatalogOptions';
 
 // Origen de las opciones: catálogos de la API o listas fijas traducidas.
-export type FilterOptionKey = 'Careers' | 'Terms' | 'Plans' | 'ActiveStatus' | 'StudentStatuses';
+export type FilterOptionKey =
+  | 'Careers'
+  | 'Terms'
+  | 'Plans'
+  | 'ActiveStatus'
+  | 'StudentStatuses'
+  | 'EnrollmentStatuses';
+
+const CatalogFilters: readonly FilterOptionKey[] = ['Careers', 'Terms', 'Plans'];
 
 export interface FilterField {
   Field: string;
@@ -24,7 +32,11 @@ export interface FilterBarProps {
 // Barra de filtros compartida: selects con opciones de catálogo y botón de limpiar.
 export function FilterBar({ Fields, Values, OnChange, OnClear }: FilterBarProps) {
   const Translation = useTranslation();
-  const Options = useCatalogOptions();
+  const Options = useCatalogOptions(
+    Fields.map((Field) => Field.OptionsKey).filter((Key): Key is FilterOptionKey & CrudCatalogKey =>
+      CatalogFilters.includes(Key),
+    ),
+  );
   const HasValue = Fields.some((Field) => (Values[Field.Field] ?? '') !== '');
 
   const Resolve = (Key: FilterOptionKey): CrudOption[] => {
@@ -42,6 +54,12 @@ export function FilterBar({ Fields, Values, OnChange, OnClear }: FilterBarProps)
         { value: 'true', label: Translation.t('Common.Yes') },
         { value: 'false', label: Translation.t('Common.No') },
       ];
+    }
+    if (Key === 'EnrollmentStatuses') {
+      return ['Draft', 'Confirmed', 'Cancelled'].map((Status) => ({
+        value: Status,
+        label: Translation.t(`Enrollments.Statuses.${Status}`),
+      }));
     }
     return [
       { value: 'Active', label: Translation.t('Students.Status.Active') },
